@@ -2,7 +2,7 @@
 
 **English** · [Русский](PLAN.ru.md)
 
-This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of November 23, 2026 (release 5.9.1-x.2); based on WG Tunnel 5.9.1 and Xray-core 26.11.9.
+This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of December 1, 2026 (release 5.10.0-x.1); based on WG Tunnel 5.10.0 and Xray-core 26.11.9.
 
 ## 1. Goal and scope
 
@@ -122,6 +122,8 @@ What was done and verified while building the fork:
 
 Before `5.9.1-x.2` shipped, strict split tunneling on a routed tunnel was checked on the same phone with a debug build and two probe apps ([details](https://github.com/bkaganovich-stack/wgtunnelx/pull/1)): the policy is built for excluded and for included apps, apps the VPN lets in keep working on direct and tunnel routes, and Xray blocked nothing during a minute of the whole phone's background traffic. Android 17 itself refuses an app outside the VPN binding to the VPN network, so the new block rules couldn't be exercised that way there.
 
+Before `5.10.0-x.1` shipped, a debug build with a routed tunnel was checked on mobile data on the same phone: the VPN came up and traffic went through. Disallowed IPs going direct (new in WG Tunnel 5.10.0) is covered by a unit test of the generated config, but wasn't checked on the device.
+
 So far only one device has been tested. Runs on other Android versions are still planned (section 6, stage 1).
 
 ## 5. Known limitations
@@ -134,7 +136,7 @@ So far only one device has been tested. Runs on other Android versions are still
 6. The routing screen is a separate Activity, so the app's PIN lock doesn't cover it (the rules contain no secrets).
 7. If the tunnel has no IPv6, every IPv6 connection outside the local network is refused at once, so apps fall back to IPv4 right away. The VPN interface still takes IPv6 so it can't leak, and DNS answers without AAAA records anyway. Before 5.8.2-x.3 such connections were accepted and failed seconds later, and Telegram kept retrying its IPv6 servers.
 8. The Russian presets send the Telegram apps (`org.telegram.messenger`, `.web`, `.beta`, Telegram X) through the tunnel by app: Telegram dials its servers by address, IPv4 and IPv6, so domain and IP lists miss part of it, and whatever goes direct is blocked. Settings saved from these presets by an older version get the rule once, when the app updates.
-9. UDP reaches the tunnel through the SOCKS5 UDP relay of WG Tunnel's proxy mode. Its go-socks5 v0.1.0 crashes the whole app when a relayed UDP flow fails: `handleAssociate` calls `RemoteAddr().String()` on a nil address (fixed in go-socks5 v0.1.1, still pinned at v0.1.0 in wgtunnel/core as of October 2026). It happened once on 26.10, after a QUIC flow; the VPN was back in 7 seconds. Since 5.8.2-x.4 QUIC (UDP 443) that would enter the tunnel is refused by default (*No QUIC through the tunnel*), so it falls back to TCP and most UDP stays off the relay. The real fix is a dependency bump upstream.
+9. UDP reaches the tunnel through the SOCKS5 UDP relay of WG Tunnel's proxy mode. Its go-socks5 v0.1.0 crashes the whole app when a relayed UDP flow fails: `handleAssociate` calls `RemoteAddr().String()` on a nil address (fixed in go-socks5 v0.1.1). It happened once on 26.10, after a QUIC flow; the VPN was back in 7 seconds. Since 5.8.2-x.4 QUIC (UDP 443) that would enter the tunnel is refused by default (*No QUIC through the tunnel*), so it falls back to TCP and most UDP stays off the relay. The wgtunnel/core in WG Tunnel 5.9.1 and later (1.10.3, and 1.13.2 in 5.10.0) ships go-socks5 v0.1.3, which has the fix; the QUIC setting stays on by default until a routed tunnel has run with QUIC through the relay for a while without a crash.
 10. In proxy mode the WireGuard socket can keep sending from the address of a network that is gone, and the tunnel stays silent until it is restarted. Upstream recovery restarts it, but not while the screen is off: on 26.10 the tunnel was down for 4 minutes after a mobile network change. Since 5.8.2-x.4 `RoutedTunnelHealer` restarts the tunnel once per network, 5 seconds after it stops answering on a network it has not worked on yet; the local proxy keeps its port and credentials, so Xray carries on.
 
 ## 6. Roadmap
@@ -147,6 +149,7 @@ Done:
 - `5.8.2-x.3` and `5.8.2-x.4` came out on October 26 (IPv6 the tunnel can't carry is refused, Telegram apps go through the tunnel; a routed tunnel stuck after a network change is restarted, QUIC is kept off the UDP relay), `5.8.2-x.5` on November 12 (new icon, Xray-core 26.10.31);
 - `5.9.1-x.1` came out on November 22, the first release on a new upstream version (WG Tunnel 5.9.1; 5.9.0 was skipped), with Xray-core 26.11.9;
 - `5.9.1-x.2` came out on November 22: upstream strict split tunneling also protects tunnels with domain routing;
+- `5.10.0-x.1` came out on December 1 (WG Tunnel 5.10.0: Disallowed IPs, multihop, DoH authentication, auto-tunnel and recovery fixes); peer Disallowed IPs go direct on routed tunnels too;
 - `CHANGELOG.md` with every fork release, filled in by the releases themselves since November 23 (section 3);
 - a manual pass on a Pixel 11 Pro XL with Android 17 (section 4).
 
