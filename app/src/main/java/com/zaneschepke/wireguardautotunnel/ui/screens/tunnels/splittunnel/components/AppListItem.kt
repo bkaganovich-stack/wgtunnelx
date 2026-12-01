@@ -11,8 +11,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,15 +30,16 @@ fun AppListItem(
     onToggle: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
-    val icon by remember {
-        derivedStateOf {
+    val icon =
+        remember(installedPackage.packageName) {
             try {
-                context.packageManager.getApplicationIcon(installedPackage.packageName)
+                context.packageManager.getApplicationIcon(installedPackage.packageName).takeIf {
+                    it.intrinsicWidth != 0 && it.intrinsicHeight != 0
+                }
             } catch (_: PackageManager.NameNotFoundException) {
-                AppCompatResources.getDrawable(context, R.drawable.resource_package)!!
-            }
+                null
+            } ?: AppCompatResources.getDrawable(context, R.drawable.resource_package)!!
         }
-    }
 
     SurfaceRow(
         leading = {
