@@ -210,7 +210,10 @@ class RoutingTunnelProvider(
         val tunnelNetworks =
             (allowed.filter(::isPrivateNetwork) + addresses.orEmpty() + dns.map { hostRoute(it) })
                 .distinct()
-        val hasIpv6 = iface.hasIpv6Address && allowed.any { it.contains(':') }
+        // the engine drops DisallowedIPs, and outside routing they bypass the VPN
+        val disallowed = config.peers.flatMap { it.disallowedIPs.cidrs() }.distinct()
+        val effective = config.peers.flatMap { it.effectiveAllowedIPs.cidrs() }
+        val hasIpv6 = iface.hasIpv6Address && effective.any { it.contains(':') }
         if (!hasIpv6) Timber.tag(TAG).i("Tunnel has no IPv6, IPv6 connections are refused")
         val packages = settings.rules.filter { it.enabled }.flatMap { it.packages }.toSet()
         return SessionParams(
@@ -219,6 +222,7 @@ class RoutingTunnelProvider(
             socksPass = pass,
             tunnelDns = dns,
             tunnelNetworks = tunnelNetworks,
+            directNetworks = disallowed,
             tunnelHasIpv6 = hasIpv6,
             packageUids = resolveUids(packages),
         )
@@ -297,6 +301,9 @@ class RoutingTunnelProvider(
     }
 
     private fun hostRoute(ip: String) = if (ip.contains(':')) "$ip/128" else "$ip/32"
+
+    private fun String?.cidrs(): List<String> =
+        this?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
 
     private fun freeLocalPort(): Int =
         ServerSocket(0, 1, InetAddress.getByName(SessionParams.LOCALHOST)).use { it.localPort }

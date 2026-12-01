@@ -16,6 +16,12 @@ data class SessionParams(
      * plus the interface subnets). They are pinned to the tunnel before the LAN bypass applies.
      */
     val tunnelNetworks: List<String> = emptyList(),
+    /**
+     * Peer DisallowedIPs (WG Tunnel 5.10.0): ranges the engine takes out of AllowedIPs, so the
+     * tunnel drops them. Outside routing they bypass the VPN, so here they go direct, ahead of
+     * every other routing rule.
+     */
+    val directNetworks: List<String> = emptyList(),
     val tunnelHasIpv6: Boolean = false,
     val mtu: Int = DEFAULT_MTU,
     /** Package name to UID for rules that match apps. */

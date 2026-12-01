@@ -96,6 +96,39 @@ class XrayConfigBuilderTest {
     }
 
     @Test
+    fun `disallowed ips go direct ahead of tunnel networks and user rules`() {
+        val settings =
+            RoutingSettings(
+                rules =
+                    listOf(
+                        RoutingRule(target = RouteTarget.TUNNEL, ips = listOf("203.0.113.0/24")),
+                    ),
+            )
+        val withBypass =
+            params.copy(
+                tunnelNetworks = listOf("10.0.0.0/8"),
+                directNetworks = listOf("10.5.0.0/16", "203.0.113.7/32", "10.5.0.0/16"),
+            )
+        val rules =
+            Json.parseToJsonElement(XrayConfigBuilder.build(settings, withBypass))
+                .jsonObject
+                .rules()
+        assertEquals("direct", rules[3].outbound())
+        assertEquals(
+            listOf("10.5.0.0/16", "203.0.113.7/32"),
+            rules[3]["ip"]!!.jsonArray.map { it.jsonPrimitive.content },
+        )
+        assertEquals(
+            listOf("10.0.0.0/8"),
+            rules[4]["ip"]!!.jsonArray.map { it.jsonPrimitive.content },
+        )
+        assertEquals("proxy", rules[4].outbound())
+
+        // without DisallowedIPs the config has no such rule
+        assertEquals(build(settings).rules().size, rules.size - 1)
+    }
+
+    @Test
     fun `ipv6 is refused before user rules only when the tunnel cannot carry it`() {
         val settings = RoutingSettings(rules = RoutingPresets.RUSSIA_DIRECT.rules)
         fun ipv6Rule(rules: List<JsonObject>) = rules.indexOfFirst { r ->

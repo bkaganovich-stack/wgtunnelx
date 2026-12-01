@@ -347,6 +347,11 @@ object XrayConfigBuilder {
         add(rule(TAG_PROXY) { putJsonArray("inboundTag") { add(JsonPrimitive(TAG_DNS_REMOTE)) } })
         add(rule(TAG_DIRECT) { putJsonArray("inboundTag") { add(JsonPrimitive(TAG_DNS_DIRECT)) } })
 
+        // DisallowedIPs are narrower than the AllowedIPs they are cut from, so they come first
+        val bypass = params.directNetworks.filter { it.isNotBlank() }.distinct()
+        if (bypass.isNotEmpty()) {
+            add(rule(TAG_DIRECT) { put("ip", JsonArray(bypass.map(::JsonPrimitive))) })
+        }
         val tunnelOnly = params.tunnelNetworks.filter { it.isNotBlank() }.distinct()
         if (tunnelOnly.isNotEmpty()) {
             add(rule(TAG_PROXY) { put("ip", JsonArray(tunnelOnly.map(::JsonPrimitive))) })
