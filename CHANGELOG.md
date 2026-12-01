@@ -2,6 +2,18 @@
 
 Changes in WG Tunnel X releases, newest first. A version is `<WG Tunnel version>-x.<fork revision>`; what changed in WG Tunnel itself is in [its releases](https://github.com/wgtunnel/android/releases). Downloads and signing details are on the [releases page](https://github.com/bkaganovich-stack/wgtunnelx/releases).
 
+## 5.10.0-x.1 — 2026-12-01
+
+WG Tunnel 5.10.0, Xray-core v26.11.9.
+
+- Based on [WG Tunnel 5.10.0](https://github.com/wgtunnel/android/releases/tag/5.10.0):
+  - Disallowed IPs: exclude ranges from a tunnel's Allowed IPs;
+  - multihop sends each destination through the hop that covers it best, with MTU fixes;
+  - DNS over HTTPS with authentication;
+  - auto-tunnel treats Wi-Fi without internet as mobile data and waits during Android Auto;
+  - more reliable tunnel recovery and IPv6 fallback, fixes for Always-on VPN, restore on boot and split tunneling on Meta Quest.
+- Disallowed IPs also work on tunnels with domain routing: those ranges go direct, ahead of every routing rule, as they bypass the VPN in WG Tunnel.
+
 ## 5.9.1-x.2 — 2026-11-22
 
 WG Tunnel 5.9.1, Xray-core v26.11.9.
