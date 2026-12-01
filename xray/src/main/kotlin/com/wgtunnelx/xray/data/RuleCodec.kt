@@ -87,7 +87,7 @@ object RuleCodec {
                         if (rule.network.isNotBlank()) put("network", rule.network)
                         if (rule.protocols.isNotEmpty()) put("protocol", strings(rule.protocols))
                         if (rule.packages.isNotEmpty()) put("packages", strings(rule.packages))
-                    }
+                    },
                 )
             }
         }

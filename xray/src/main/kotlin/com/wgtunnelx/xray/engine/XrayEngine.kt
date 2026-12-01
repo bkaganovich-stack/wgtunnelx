@@ -87,7 +87,7 @@ class XrayEngine(context: Context, val geo: GeoDataManager) {
                 Message.obtain(null, XrayIpc.MSG_START).also {
                     it.data = start.toBundle()
                     it.replyTo = replies
-                }
+                },
             )
         } catch (e: RemoteException) {
             return fail(request.tunnelId, "The routing service is gone")
@@ -115,8 +115,8 @@ class XrayEngine(context: Context, val geo: GeoDataManager) {
     }
 
     /**
-     * Stops Xray and closes the VPN. If the Xray process does not confirm in time it is killed, which
-     * closes the TUN as well: a stop always takes effect.
+     * Stops Xray and closes the VPN. If the Xray process does not confirm in time it is killed,
+     * which closes the TUN as well: a stop always takes effect.
      */
     suspend fun stop() {
         val conn = synchronized(lock) { connection }
@@ -125,10 +125,10 @@ class XrayEngine(context: Context, val geo: GeoDataManager) {
             val confirmed =
                 service != null &&
                     runCatching {
-                            service.send(
-                                Message.obtain(null, XrayIpc.MSG_STOP).also { it.replyTo = replies }
-                            )
-                        }
+                        service.send(
+                            Message.obtain(null, XrayIpc.MSG_STOP).also { it.replyTo = replies },
+                        )
+                    }
                         .isSuccess &&
                     withTimeoutOrNull(STOP_TIMEOUT) { conn.stopped.await() } != null
             // forget the binding first, so its death below is not taken for a crash
@@ -177,7 +177,8 @@ class XrayEngine(context: Context, val geo: GeoDataManager) {
             when (state) {
                 EngineState.Stopped -> false
                 is EngineState.Running -> current is EngineState.Starting
-                is EngineState.Failed -> current is EngineState.Starting || current is EngineState.Running
+                is EngineState.Failed ->
+                    current is EngineState.Starting || current is EngineState.Running
                 else -> false
             }
         if (relevant) _state.value = state
@@ -205,16 +206,15 @@ class XrayEngine(context: Context, val geo: GeoDataManager) {
             val conn = Connection()
             val intent =
                 Intent(appContext, XrayVpnService::class.java).setAction(XrayIpc.ACTION_CONTROL)
-            val bound =
-                runCatching {
-                        appContext.bindService(
-                            intent,
-                            conn,
-                            Context.BIND_AUTO_CREATE or Context.BIND_IMPORTANT,
-                        )
-                    }
-                    .onFailure { Timber.tag(XrayCore.TAG).e(it, "Cannot bind the routing service") }
-                    .getOrDefault(false)
+            val bound = runCatching {
+                appContext.bindService(
+                    intent,
+                    conn,
+                    Context.BIND_AUTO_CREATE or Context.BIND_IMPORTANT,
+                )
+            }
+                .onFailure { Timber.tag(XrayCore.TAG).e(it, "Cannot bind the routing service") }
+                .getOrDefault(false)
             if (!bound) {
                 runCatching { appContext.unbindService(conn) }
                 return CompletableDeferred<Messenger>().also {

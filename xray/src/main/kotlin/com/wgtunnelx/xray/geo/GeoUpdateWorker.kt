@@ -47,7 +47,7 @@ class GeoUpdateWorker(context: Context, params: WorkerParameters) :
                         Constraints.Builder()
                             .setRequiredNetworkType(NetworkType.CONNECTED)
                             .setRequiresBatteryNotLow(true)
-                            .build()
+                            .build(),
                     )
                     .setInitialDelay(days.toLong(), TimeUnit.DAYS)
                     .build()

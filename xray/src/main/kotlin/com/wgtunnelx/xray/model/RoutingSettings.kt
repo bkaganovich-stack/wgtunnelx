@@ -178,15 +178,14 @@ data class RoutingSettings(
      * hand, are left alone.
      */
     private fun withTelegramRule(): RoutingSettings {
-        val hasTelegram =
-            rules.any { r ->
-                r.id == TelegramApps.RULE.id || r.packages.any { it in TelegramApps.PACKAGES }
-            }
+        val hasTelegram = rules.any { r ->
+            r.id == TelegramApps.RULE.id || r.packages.any { it in TelegramApps.PACKAGES }
+        }
         if (hasTelegram) return this
         val anchor = rules.indexOfFirst { it.id in TELEGRAM_ANCHORS }
         if (anchor < 0) return this
         return copy(
-            rules = rules.toMutableList().apply { add(anchor, TelegramApps.RULE) }
+            rules = rules.toMutableList().apply { add(anchor, TelegramApps.RULE) },
         )
     }
 

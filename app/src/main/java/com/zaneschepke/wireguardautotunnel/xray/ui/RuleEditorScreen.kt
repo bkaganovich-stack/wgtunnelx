@@ -99,7 +99,7 @@ fun RuleEditorScreen(viewModel: RoutingViewModel, ruleId: String?, onDone: () ->
                             onClick = {
                                 viewModel.deleteRule(original.id)
                                 onDone()
-                            }
+                            },
                         ) {
                             Text(
                                 stringResource(R.string.x_delete),
@@ -118,7 +118,7 @@ fun RuleEditorScreen(viewModel: RoutingViewModel, ruleId: String?, onDone: () ->
                     }
                 },
             )
-        }
+        },
     ) { padding ->
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -179,7 +179,7 @@ fun RuleEditorScreen(viewModel: RoutingViewModel, ruleId: String?, onDone: () ->
                         label = {
                             Text(
                                 if (value.isEmpty()) stringResource(R.string.x_rule_any)
-                                else value.uppercase()
+                                else value.uppercase(),
                             )
                         },
                     )
@@ -206,7 +206,7 @@ fun RuleEditorScreen(viewModel: RoutingViewModel, ruleId: String?, onDone: () ->
             Text(stringResource(R.string.x_rule_apps), style = MaterialTheme.typography.labelLarge)
             HintText(
                 if (packages.isEmpty()) stringResource(R.string.x_rule_apps_none)
-                else packages.sorted().joinToString(", ")
+                else packages.sorted().joinToString(", "),
             )
             HintText(stringResource(R.string.x_rule_apps_hint))
             OutlinedButton(onClick = { pickApps = true }) {
@@ -383,13 +383,13 @@ fun ConfigEditorScreen(viewModel: RoutingViewModel, onDone: () -> Unit) {
                         onClick = {
                             viewModel.setCustomConfig(state.settings.useCustomConfig, text)
                             onDone()
-                        }
+                        },
                     ) {
                         Text(stringResource(R.string.x_save))
                     }
                 },
             )
-        }
+        },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).imePadding().padding(8.dp)) {
             HintText(stringResource(R.string.x_custom_config_desc), Modifier.padding(8.dp))

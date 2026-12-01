@@ -25,8 +25,8 @@ object XrayProcess {
         cached ?: (processName(context)?.endsWith(SUFFIX) == true).also { cached = it }
 
     /**
-     * Called first in `Application.onCreate`. Returns true in the Xray process, where the regular app
-     * startup must not run: it would load the AmneziaWG runtime next to Xray's.
+     * Called first in `Application.onCreate`. Returns true in the Xray process, where the regular
+     * app startup must not run: it would load the AmneziaWG runtime next to Xray's.
      */
     fun isolate(app: Application): Boolean {
         if (!isXray(app)) return false

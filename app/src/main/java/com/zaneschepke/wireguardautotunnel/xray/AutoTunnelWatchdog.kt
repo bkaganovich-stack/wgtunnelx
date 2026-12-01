@@ -47,7 +47,8 @@ class AutoTunnelWatchdog(
             .onFailure { Timber.tag(TAG).e(it, "Cannot schedule the auto-tunnel check") }
         scope.launch {
             stateHolder.active.collect { active ->
-                Timber.tag(TAG).i("Auto-tunnel service %s", if (active) "running" else "not running")
+                Timber.tag(TAG)
+                    .i("Auto-tunnel service %s", if (active) "running" else "not running")
             }
         }
         scope.launch {

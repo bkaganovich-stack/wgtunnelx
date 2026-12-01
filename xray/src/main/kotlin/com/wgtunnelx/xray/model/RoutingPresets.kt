@@ -1,10 +1,10 @@
 package com.wgtunnelx.xray.model
 
 /**
- * Telegram connects to its data centres by IP address (IPv4 and IPv6), so domain lists never see
- * it and IP lists lag behind its addresses. Whatever is missed goes direct, where Telegram is
- * blocked, and the app hangs on "Connecting". Matching the apps themselves sends all of their
- * traffic through the tunnel, the way a SOCKS proxy set in Telegram would.
+ * Telegram connects to its data centres by IP address (IPv4 and IPv6), so domain lists never see it
+ * and IP lists lag behind its addresses. Whatever is missed goes direct, where Telegram is blocked,
+ * and the app hangs on "Connecting". Matching the apps themselves sends all of their traffic
+ * through the tunnel, the way a SOCKS proxy set in Telegram would.
  */
 object TelegramApps {
     val PACKAGES =
@@ -112,7 +112,7 @@ enum class RoutingPresets(val defaultTarget: RouteTarget, val rules: List<Routin
                     name = "Block ads",
                     target = RouteTarget.BLOCK,
                     domains = listOf("geosite:category-ads-all"),
-                )
+                ),
             ),
     ),
 
@@ -126,7 +126,7 @@ enum class RoutingPresets(val defaultTarget: RouteTarget, val rules: List<Routin
                     name = "Via tunnel",
                     target = RouteTarget.TUNNEL,
                     domains = listOf("geosite:youtube", "geosite:openai"),
-                )
+                ),
             ),
     ),
 }

@@ -30,7 +30,7 @@ fun XrayRoutingSettingsRow(routing: XrayRouting = koinInject()) {
                         settings.rules.count { it.enabled },
                         targetLabel(settings.defaultTarget),
                     )
-                else stringResource(R.string.x_routing_desc_off)
+                else stringResource(R.string.x_routing_desc_off),
             )
         },
         onClick = { RoutingActivity.start(context) },

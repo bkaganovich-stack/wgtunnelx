@@ -153,7 +153,7 @@ class RoutingViewModel(
         val exists = s.rules.any { it.id == rule.id }
         s.copy(
             rules =
-                if (exists) s.rules.map { if (it.id == rule.id) rule else it } else s.rules + rule
+                if (exists) s.rules.map { if (it.id == rule.id) rule else it } else s.rules + rule,
         )
     }
 
@@ -214,7 +214,7 @@ class RoutingViewModel(
                     s.copy(rules = if (replace) result.rules else s.rules + result.rules)
                 }
                 _events.emit(
-                    RoutingEvent.Message("$MSG_IMPORTED${result.rules.size}/${result.skipped}")
+                    RoutingEvent.Message("$MSG_IMPORTED${result.rules.size}/${result.skipped}"),
                 )
             }
             .onFailure { _events.emit(RoutingEvent.Message(it.message ?: it.toString())) }

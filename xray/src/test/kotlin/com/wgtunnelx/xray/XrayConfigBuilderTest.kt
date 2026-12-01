@@ -98,10 +98,9 @@ class XrayConfigBuilderTest {
     @Test
     fun `ipv6 is refused before user rules only when the tunnel cannot carry it`() {
         val settings = RoutingSettings(rules = RoutingPresets.RUSSIA_DIRECT.rules)
-        fun ipv6Rule(rules: List<JsonObject>) =
-            rules.indexOfFirst { r ->
-                r["ip"]?.jsonArray?.any { it.jsonPrimitive.content == "::/0" } == true
-            }
+        fun ipv6Rule(rules: List<JsonObject>) = rules.indexOfFirst { r ->
+            r["ip"]?.jsonArray?.any { it.jsonPrimitive.content == "::/0" } == true
+        }
 
         val rules = build(settings).rules()
         val refused = ipv6Rule(rules)
@@ -113,7 +112,7 @@ class XrayConfigBuilderTest {
 
         val withIpv6 =
             Json.parseToJsonElement(
-                    XrayConfigBuilder.build(settings, params.copy(tunnelHasIpv6 = true))
+                    XrayConfigBuilder.build(settings, params.copy(tunnelHasIpv6 = true)),
                 )
                 .jsonObject
                 .rules()
@@ -139,7 +138,7 @@ class XrayConfigBuilderTest {
                             domains = listOf("b.com"),
                         ),
                         RoutingRule(name = "range", ports = "400-500", domains = listOf("c.com")),
-                    )
+                    ),
             )
         val rules = build(settings).rules()
         val tags = rules.mapNotNull { it["ruleTag"]?.jsonPrimitive?.content }
@@ -159,7 +158,7 @@ class XrayConfigBuilderTest {
 
         val off = build(settings.copy(blockQuicInTunnel = false)).rules()
         assertTrue(
-            off.none { it.outbound() == "block" && it["port"]?.jsonPrimitive?.content == "443" }
+            off.none { it.outbound() == "block" && it["port"]?.jsonPrimitive?.content == "443" },
         )
         val direct = build(settings.copy(defaultTarget = RouteTarget.DIRECT)).rules()
         assertEquals("direct", direct.last().outbound())
@@ -250,7 +249,7 @@ class XrayConfigBuilderTest {
                     listOf(
                         RoutingRule(name = "tg", packages = listOf("org.telegram.messenger")),
                         RoutingRule(name = "ghost", packages = listOf("not.installed")),
-                    )
+                    ),
             )
         val userRules = build(settings).rules().filter { it.containsKey("ruleTag") }
         assertEquals(1, userRules.size)
@@ -267,7 +266,7 @@ class XrayConfigBuilderTest {
         assertTrue(
             servers[0]["domains"]!!.jsonArray.any {
                 it.jsonPrimitive.content == "geosite:category-ru"
-            }
+            },
         )
         assertEquals("10.2.0.1", servers[1]["address"]!!.jsonPrimitive.content)
         assertNull(servers[1]["domains"])
@@ -339,7 +338,7 @@ class XrayConfigBuilderTest {
             }
         assertEquals(listOf("300.1.1.1", "1.1.1.1/40", "ftp"), invalid)
         assertTrue(
-            RuleValidator.validateRule(RoutingRule(ports = "70000"), null, null).isNotEmpty()
+            RuleValidator.validateRule(RoutingRule(ports = "70000"), null, null).isNotEmpty(),
         )
         assertFalse(RuleValidator.isIpOrCidr("example.com"))
     }

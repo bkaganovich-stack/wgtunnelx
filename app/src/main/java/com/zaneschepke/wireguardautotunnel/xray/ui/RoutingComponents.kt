@@ -83,7 +83,7 @@ fun ClickRow(title: String, description: String? = null, onClick: () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
         if (description != null) HintText(description)

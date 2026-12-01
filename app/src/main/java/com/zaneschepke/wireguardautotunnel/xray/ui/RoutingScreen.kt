@@ -161,7 +161,7 @@ fun RoutingScreen(
                     }
                 },
             )
-        }
+        },
     ) { padding ->
         LazyColumn(
             contentPadding = PaddingValues(bottom = 32.dp),
@@ -337,7 +337,7 @@ private fun StatusCard(state: RoutingUiState, onRestart: () -> Unit) {
                         up(XrayConfigBuilder.TAG_DIRECT),
                         down(XrayConfigBuilder.TAG_DIRECT),
                         formatBytes(blocked),
-                    )
+                    ),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     HintText(stringResource(R.string.x_apply_restart), Modifier.weight(1f))
@@ -451,7 +451,7 @@ private fun GeoSection(state: RoutingUiState, viewModel: RoutingViewModel) {
                         info.codes.size,
                         DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
                             .format(Date(info.updatedAtMillis)),
-                    )
+                    ),
             )
         }
         geo.downloading?.let { kind ->
@@ -691,7 +691,7 @@ private fun TextDialog(text: String, onDismiss: () -> Unit) {
                             .getSystemService(ClipboardManager::class.java)
                             ?.setPrimaryClip(ClipData.newPlainText("WG Tunnel X", text))
                         Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
-                    }
+                    },
                 ) {
                     Text(stringResource(R.string.x_copy))
                 }
@@ -702,7 +702,7 @@ private fun TextDialog(text: String, onDismiss: () -> Unit) {
                                 .setType("text/plain")
                                 .putExtra(Intent.EXTRA_TEXT, text)
                         context.startActivity(Intent.createChooser(send, null))
-                    }
+                    },
                 ) {
                     Text(stringResource(R.string.x_share))
                 }

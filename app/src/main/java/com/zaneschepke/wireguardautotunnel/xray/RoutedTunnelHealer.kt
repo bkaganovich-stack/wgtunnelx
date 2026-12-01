@@ -28,8 +28,8 @@ import timber.log.Timber
  * "Connecting" all that time.
  *
  * Here the tunnel is restarted once per network, a few seconds after it stops answering on a
- * network it has not worked on yet. A restart only re-creates the WireGuard device; the local
- * proxy keeps its port and credentials, so Xray carries on.
+ * network it has not worked on yet. A restart only re-creates the WireGuard device; the local proxy
+ * keeps its port and credentials, so Xray carries on.
  */
 class RoutedTunnelHealer(
     context: Context,
@@ -45,18 +45,18 @@ class RoutedTunnelHealer(
     fun start() {
         val cm = connectivity ?: return
         runCatching {
-                cm.registerDefaultNetworkCallback(
-                    object : ConnectivityManager.NetworkCallback() {
-                        override fun onAvailable(n: Network) {
-                            network.value = n
-                        }
-
-                        override fun onLost(n: Network) {
-                            if (network.value == n) network.value = null
-                        }
+            cm.registerDefaultNetworkCallback(
+                object : ConnectivityManager.NetworkCallback() {
+                    override fun onAvailable(n: Network) {
+                        network.value = n
                     }
-                )
-            }
+
+                    override fun onLost(n: Network) {
+                        if (network.value == n) network.value = null
+                    }
+                },
+            )
+        }
             .onFailure {
                 Timber.tag(TAG).e(it, "Cannot watch the network")
                 return
