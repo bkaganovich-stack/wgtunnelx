@@ -69,7 +69,7 @@ By default keytool creates a PKCS12 keystore, where the key password is the same
 
 ### 5. First release
 
-*Actions → x-release → Run workflow*, with the *bump* box unchecked: you get `5.8.2-x.1`. From then on everything runs by itself.
+*Actions → x-release → Run workflow*, with the *bump* box unchecked: you get `X.Y.Z-x.1` for the current WG Tunnel version (`5.8.2-x.1` for this repository). From then on everything runs by itself.
 
 ## How the automation works
 
@@ -82,7 +82,7 @@ By default keytool creates a PKCS12 keystore, where the key password is the same
 4. Tests → validation of the generated configs against a real Xray-core with the runetfreedom databases → signed `standaloneRelease` build.
 5. Only after a successful build: push to `main`, a commit with the release's `CHANGELOG.md` entry (see "Changelog" below), tag `X.Y.Z-x.1`, and a release with the APKs (`arm64`, `armv7`, universal), `SHA256SUMS`, the certificate fingerprint and the upstream release notes. The release is marked *latest*, and installed copies offer to update.
 
-The delay between an upstream release and the approval request is usually 15–30 minutes: GitHub may push scheduled runs back when it's under load.
+The delay between an upstream release and the approval request is usually 15–30 minutes: GitHub may push scheduled runs back when it's under load, and sometimes skips them for hours (WG Tunnel 5.10.0 came out at 08:06 UTC, and no scheduled run picked it up until 5.10.0-x.1 was started by hand). If no approval request arrives within an hour, run *Actions → x-upstream-release → Run workflow* with the *upstream_tag* field empty.
 
 ## Checking an upstream release locally
 
@@ -131,10 +131,12 @@ Then *Actions → x-upstream-release → Run workflow* (the tag field can stay e
 
 Once a week `x-update-xray` checks for [2dust/AndroidLibXrayLite](https://github.com/2dust/AndroidLibXrayLite) releases. A new version is committed to `main` (`xray/libxray.version` and `xray/libxray.sha256`) only if the tests and `xray run -test` pass, and it ships with the next release. To release it right away, run `x-release`.
 
+The validation step downloads the Xray-core release with the same tag as the AndroidLibXrayLite release. AndroidLibXrayLite sometimes publishes a tag that Xray-core never released (v26.11.26 in November 2026): the step then fails with `curl: (22) … 404`, and the update is retried every week until the two projects share a tag again. Nothing needs fixing, and the version in `main` stays as it was.
+
 ## Releasing fork changes
 
-*Actions → x-release* with the *bump* box checked: `5.8.3-x.1` → `5.8.3-x.2`. The version code grows as `upstreamVersionCode × 100 + xRevision`, so any fork release updates cleanly over any other.
+*Actions → x-release* with the *bump* box checked: `5.10.0-x.1` → `5.10.0-x.2`. The version code grows as `upstreamVersionCode × 100 + xRevision`, so any fork release updates cleanly over any other.
 
-**What's new.** Before running `x-release`, commit `docs/release-notes/<version>.md` (for example `docs/release-notes/5.8.3-x.2.md`) with a short list of changes. The release description gets it right after its first line. To change the description of a release that is already out, edit the file in `main` and run *Actions → x-release-notes* with that version: the section is replaced, not added a second time. Delete the file and run the workflow again to remove the section.
+**What's new.** Before running `x-release`, commit `docs/release-notes/<version>.md` (for example `docs/release-notes/5.10.0-x.2.md`) with a short list of changes. The release description gets it right after its first line. To change the description of a release that is already out, edit the file in `main` and run *Actions → x-release-notes* with that version: the section is replaced, not added a second time. Delete the file and run the workflow again to remove the section.
 
 **Changelog.** Every release adds its own entry to [`CHANGELOG.md`](../CHANGELOG.md): before tagging, `scripts/changelog.sh` writes the entry (date, WG Tunnel and Xray-core versions, and the notes file as the list) and pushes it to `main`, so the tag includes it. Without a notes file the entry only links the WG Tunnel release; to add details later, commit the notes file and run *x-release-notes*, which refreshes the entry too and keeps its date. You can also fix an entry by hand in `CHANGELOG.md`: if the version has no notes file, the script keeps the entry's text when it runs again.
