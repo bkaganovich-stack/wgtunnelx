@@ -131,7 +131,11 @@ Then *Actions → x-upstream-release → Run workflow* (the tag field can stay e
 
 Once a week `x-update-xray` checks for [2dust/AndroidLibXrayLite](https://github.com/2dust/AndroidLibXrayLite) releases. A new version is committed to `main` (`xray/libxray.version` and `xray/libxray.sha256`) only if the tests and `xray run -test` pass, and it ships with the next release. To release it right away, run `x-release`.
 
-AndroidLibXrayLite tags don't always match Xray-core: it is sometimes rebuilt for its other dependencies (v26.11.26 is Xray-core v26.11.9 with a newer zstd). `scripts/xray-core-version.sh` reads the Xray-core commit from the AndroidLibXrayLite `go.mod` and finds the Xray-core release on it; `scripts/fetch-xray.sh` downloads that release for the config validation, or builds Xray-core from source with Go when no release points at the commit. The release description and `CHANGELOG.md` name that Xray-core version, not the AndroidLibXrayLite tag.
+AndroidLibXrayLite tags don't always match Xray-core: it is sometimes rebuilt for its other dependencies (v26.11.26 and v26.12.2 are both Xray-core v26.11.9 with newer dependencies). `scripts/xray-core-version.sh` reads the Xray-core commit from the AndroidLibXrayLite `go.mod` and finds the Xray-core release on it; `scripts/fetch-xray.sh` downloads that release for the config validation, or builds Xray-core from source with Go when no release points at the commit. The release description and `CHANGELOG.md` name that Xray-core version, not the AndroidLibXrayLite tag.
+
+The commit `x-update-xray` pushes doesn't start `x-ci`: GitHub doesn't run workflows for pushes made with `GITHUB_TOKEN`. That's fine, since `x-update-xray` ran the same tests and config validation before committing.
+
+**Security fixes in the library.** Read the AndroidLibXrayLite release (or the `go.mod` diff against the previous version) and, if it fixes vulnerabilities, release it right away instead of waiting for WG Tunnel: commit `docs/release-notes/<version>.md`, then run `x-release` with *bump*. Name the AndroidLibXrayLite version and the fixes in the notes: when Xray-core stays the same, the first line of the release and the `CHANGELOG.md` entry look just like the previous release's. That's how 5.10.0-x.2 came out: AndroidLibXrayLite v26.12.2 on the same Xray-core v26.11.9, with fixes for CVE-2026-116591 (zstd) and GO-2026-6278, a day after 5.10.0-x.1.
 
 ## Releasing fork changes
 

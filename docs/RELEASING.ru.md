@@ -131,7 +131,11 @@ git push
 
 `x-update-xray` раз в неделю проверяет релизы [2dust/AndroidLibXrayLite](https://github.com/2dust/AndroidLibXrayLite). Новая версия коммитится в `main` (`xray/libxray.version` и `xray/libxray.sha256`) только если тесты и `xray run -test` прошли, и попадает в ближайший релиз. Выпустить её сразу — `x-release`.
 
-Теги AndroidLibXrayLite не всегда совпадают с тегами Xray-core: иногда библиотеку пересобирают ради других зависимостей (v26.11.26 — это Xray-core v26.11.9 с более новым zstd). `scripts/xray-core-version.sh` берёт коммит Xray-core из `go.mod` AndroidLibXrayLite и находит релиз Xray-core на этом коммите; `scripts/fetch-xray.sh` скачивает этот релиз для проверки конфигов, а если релиза на коммите нет, собирает Xray-core из исходников через Go. В описании релиза и в `CHANGELOG.md` указывается эта версия Xray-core, а не тег AndroidLibXrayLite.
+Теги AndroidLibXrayLite не всегда совпадают с тегами Xray-core: иногда библиотеку пересобирают ради других зависимостей (v26.11.26 и v26.12.2 — это Xray-core v26.11.9 с более новыми зависимостями). `scripts/xray-core-version.sh` берёт коммит Xray-core из `go.mod` AndroidLibXrayLite и находит релиз Xray-core на этом коммите; `scripts/fetch-xray.sh` скачивает этот релиз для проверки конфигов, а если релиза на коммите нет, собирает Xray-core из исходников через Go. В описании релиза и в `CHANGELOG.md` указывается эта версия Xray-core, а не тег AndroidLibXrayLite.
+
+Коммит, который пушит `x-update-xray`, не запускает `x-ci`: GitHub не запускает workflow на пуши, сделанные с `GITHUB_TOKEN`. Это не страшно: `x-update-xray` перед коммитом прогнал те же тесты и проверку конфигов.
+
+**Исправления безопасности в библиотеке.** Посмотрите релиз AndroidLibXrayLite (или diff `go.mod` с прошлой версией) и, если он закрывает уязвимости, выпустите его сразу, не дожидаясь WG Tunnel: закоммитьте `docs/release-notes/<версия>.md` и запустите `x-release` с *bump*. Назовите в заметках версию AndroidLibXrayLite и исправления: если Xray-core не изменился, первая строка релиза и запись в `CHANGELOG.md` выглядят так же, как у предыдущего релиза. Так вышел 5.10.0-x.2: AndroidLibXrayLite v26.12.2 на том же Xray-core v26.11.9, с исправлениями CVE-2026-116591 (zstd) и GO-2026-6278, через день после 5.10.0-x.1.
 
 ## Релиз изменений форка
 
