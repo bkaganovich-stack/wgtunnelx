@@ -53,7 +53,7 @@ The tunnel is brought up by the stock WG Tunnel backend in userspace mode (the s
 
 ## Updates
 
-A new WG Tunnel X build is put together and published automatically shortly after each stable WG Tunnel release. GitHub Actions checks upstream every 15 minutes, merges the release, runs the tests, validates the configs against a real Xray-core and ships signed APKs. Versions look like `5.10.0-x.1`: the WG Tunnel version (5.10.0) plus the fork revision (1). Each release adds what changed in it to [CHANGELOG.md](CHANGELOG.md) by itself. To set this up in your own repository, see [docs/RELEASING.md](docs/RELEASING.md).
+A new WG Tunnel X build is put together and published automatically shortly after each stable WG Tunnel release. GitHub Actions checks upstream every 15 minutes, merges the release, runs the tests, validates the configs against a real Xray-core and ships signed APKs. Versions look like `5.10.0-x.1`: the WG Tunnel version (5.10.0) plus the fork revision (1). The revision goes up when the fork ships something between WG Tunnel releases: its own changes, or a new Xray library, which is checked for once a week and committed only after the same tests (5.10.0-x.2 brought such an update with security fixes). Each release adds what changed in it to [CHANGELOG.md](CHANGELOG.md) by itself. To set this up in your own repository, see [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Building
 
