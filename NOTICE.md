@@ -13,6 +13,11 @@
 source code and build instructions are available at the link above; the exact release is pinned in
 `xray/libxray.version`, and any compatible build can replace `xray/libs/libv2ray.aar`.
 
+WG Tunnel X 5.10.0-x.2 ships AndroidLibXrayLite v26.12.2, which is built on Xray-core v26.11.9.
+AndroidLibXrayLite tags don't always match Xray-core releases: the Xray-core commit it uses is pinned
+in its `go.mod`, and `scripts/xray-core-version.sh` prints the matching Xray-core release. Every
+release names its Xray-core version in its description and in `CHANGELOG.md`.
+
 Geo databases (`geoip.dat`, `geosite.dat`) are not bundled. They are downloaded at runtime from the
 source the user selects:
 - https://github.com/runetfreedom/russia-v2ray-rules-dat
