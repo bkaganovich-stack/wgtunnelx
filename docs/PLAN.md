@@ -124,7 +124,7 @@ Before `5.9.1-x.2` shipped, strict split tunneling on a routed tunnel was checke
 
 Before `5.10.0-x.1` shipped, a debug build with a routed tunnel was checked on mobile data on the same phone: the VPN came up and traffic went through. Disallowed IPs going direct (new in WG Tunnel 5.10.0) is covered by a unit test of the generated config; after the release it was also checked on the phone, where the Xray log showed a disallowed range going `[tun -> direct]`.
 
-`5.10.0-x.2` was installed on the same phone over `5.10.0-x.1` from the published APK: settings and tunnels were kept and the app starts without errors. The tunnel with the new library hasn't been run on it yet.
+`5.10.0-x.2` was installed on the same phone over `5.10.0-x.1` from the published APK: settings and tunnels were kept and the app starts without errors. A routed tunnel was then started on the phone with the new library, and it works.
 
 So far only one device has been tested. Runs on other Android versions are still planned (section 6, stage 1).
 
