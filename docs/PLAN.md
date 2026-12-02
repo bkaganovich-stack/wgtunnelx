@@ -2,7 +2,7 @@
 
 **English** · [Русский](PLAN.ru.md)
 
-This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of December 1, 2026 (release 5.10.0-x.1); based on WG Tunnel 5.10.0 and Xray-core 26.11.9.
+This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of December 2, 2026 (release 5.10.0-x.2); based on WG Tunnel 5.10.0 and Xray-core 26.11.9 (AndroidLibXrayLite 26.12.2).
 
 ## 1. Goal and scope
 
@@ -81,7 +81,7 @@ The hooks are idempotent. If a merge hits a conflict in one of these files, the 
 | `x-upstream-release` | cron every 15 min + manual | Fetches `releases/latest` from `wgtunnel/android` (this endpoint doesn't return drafts or pre-releases), checks the `X.Y.Z` format and whether a fork release already exists. Merges the tag, resolves conflicts by policy, builds, tests, publishes `X.Y.Z-x.1` |
 | `x-release` | manual | Releases fork changes without a new upstream: `xRevision + 1` |
 | `x-release-notes` | manual | Rewrites the "What's new" section of a published release from `docs/release-notes/<version>.md` and refreshes its `CHANGELOG.md` entry |
-| `x-update-xray` | weekly | Updates `libv2ray.aar` to the latest release, commits only if the tests and config validation pass |
+| `x-update-xray` | weekly | Updates `libv2ray.aar` to the latest release, commits only if the tests and config validation pass. AndroidLibXrayLite tags don't always match Xray-core (26.12.2 is Xray-core 26.11.9 with newer dependencies), so the validation runs on the Xray-core release pinned in its `go.mod` (`scripts/xray-core-version.sh`), built from source when that commit has no release |
 | `x-ci` | push / PR | Hooks in place, unit tests, config validation with a real Xray, debug build |
 
 **Changelog.** Both release workflows publish through `scripts/publish-release.sh`. Before tagging, it runs `scripts/changelog.sh`, which adds the release's entry to the top of `CHANGELOG.md` (date, WG Tunnel and Xray-core versions, the notes file as the list; without a notes file, a link to the WG Tunnel release) and pushes it to `main`, so the tag includes it. Run again for the same version, the script replaces the entry in place and keeps its date.
@@ -122,7 +122,9 @@ What was done and verified while building the fork:
 
 Before `5.9.1-x.2` shipped, strict split tunneling on a routed tunnel was checked on the same phone with a debug build and two probe apps ([details](https://github.com/bkaganovich-stack/wgtunnelx/pull/1)): the policy is built for excluded and for included apps, apps the VPN lets in keep working on direct and tunnel routes, and Xray blocked nothing during a minute of the whole phone's background traffic. Android 17 itself refuses an app outside the VPN binding to the VPN network, so the new block rules couldn't be exercised that way there.
 
-Before `5.10.0-x.1` shipped, a debug build with a routed tunnel was checked on mobile data on the same phone: the VPN came up and traffic went through. Disallowed IPs going direct (new in WG Tunnel 5.10.0) is covered by a unit test of the generated config, but wasn't checked on the device.
+Before `5.10.0-x.1` shipped, a debug build with a routed tunnel was checked on mobile data on the same phone: the VPN came up and traffic went through. Disallowed IPs going direct (new in WG Tunnel 5.10.0) is covered by a unit test of the generated config; after the release it was also checked on the phone, where the Xray log showed a disallowed range going `[tun -> direct]`.
+
+`5.10.0-x.2` was installed on the same phone over `5.10.0-x.1` from the published APK: settings and tunnels were kept and the app starts without errors. The tunnel with the new library hasn't been run on it yet.
 
 So far only one device has been tested. Runs on other Android versions are still planned (section 6, stage 1).
 
@@ -150,6 +152,7 @@ Done:
 - `5.9.1-x.1` came out on November 22, the first release on a new upstream version (WG Tunnel 5.9.1; 5.9.0 was skipped), with Xray-core 26.11.9;
 - `5.9.1-x.2` came out on November 22: upstream strict split tunneling also protects tunnels with domain routing;
 - `5.10.0-x.1` came out on December 1 (WG Tunnel 5.10.0: Disallowed IPs, multihop, DoH authentication, auto-tunnel and recovery fixes); peer Disallowed IPs go direct on routed tunnels too;
+- `5.10.0-x.2` came out on December 2: AndroidLibXrayLite 26.12.2 on the same Xray-core 26.11.9, with fixes for CVE-2026-116591 (zstd) and GO-2026-6278;
 - `CHANGELOG.md` with every fork release, filled in by the releases themselves since November 23 (section 3);
 - a manual pass on a Pixel 11 Pro XL with Android 17 (section 4).
 
