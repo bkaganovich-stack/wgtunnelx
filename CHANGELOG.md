@@ -2,6 +2,12 @@
 
 Changes in WG Tunnel X releases, newest first. A version is `<WG Tunnel version>-x.<fork revision>`; what changed in WG Tunnel itself is in [its releases](https://github.com/wgtunnel/android/releases). Downloads and signing details are on the [releases page](https://github.com/bkaganovich-stack/wgtunnelx/releases).
 
+## 5.10.0-x.2 — 2026-12-02
+
+WG Tunnel 5.10.0, Xray-core v26.11.9.
+
+- Security update of the Xray library: AndroidLibXrayLite v26.12.2 (was v26.11.9), still on Xray-core v26.11.9. It fixes CVE-2026-116591 in zstd and GO-2026-6278, and updates the Go dependencies of the library, including quic-go, golang.org/x/crypto and golang.org/x/net.
+
 ## 5.10.0-x.1 — 2026-12-01
 
 WG Tunnel 5.10.0, Xray-core v26.11.9.
