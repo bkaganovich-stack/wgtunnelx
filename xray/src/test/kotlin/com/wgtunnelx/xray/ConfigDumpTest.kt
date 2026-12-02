@@ -26,6 +26,8 @@ class ConfigDumpTest {
                 socksPass = "p",
                 tunnelDns = listOf("10.2.0.1"),
                 tunnelNetworks = listOf("10.2.0.0/24", "10.2.0.2/32"),
+                // peer DisallowedIPs, sent direct
+                directNetworks = listOf("10.2.0.128/25", "203.0.113.7/32", "2001:db8::/32"),
                 tunnelHasIpv6 = true,
                 packageUids = mapOf("org.example" to 10100),
             )

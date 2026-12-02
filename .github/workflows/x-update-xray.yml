@@ -1,5 +1,6 @@
 name: x-update-xray
 # Weekly: moves xray/libxray.version to the newest 2dust/AndroidLibXrayLite (Xray-core) release
+# (its tag can differ from the Xray-core one it is built from, see scripts/xray-core-version.sh)
 # after the tests and the Xray config validation pass. Shipped with the next release.
 
 on:
@@ -37,6 +38,7 @@ jobs:
           sha256sum "$RUNNER_TEMP/libv2ray.aar" | cut -d' ' -f1 > xray/libxray.sha256
           echo "update=true" >> "$GITHUB_OUTPUT"
           echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          echo "core=$(scripts/xray-core-version.sh "$latest" | cut -d' ' -f1-2)" >> "$GITHUB_OUTPUT"
 
       - name: Build and validate
         if: steps.check.outputs.update == 'true'
@@ -50,5 +52,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add xray/libxray.version xray/libxray.sha256
-          git commit -m "chore(x): Xray-core ${{ steps.check.outputs.latest }}"
+          git commit -m "chore(x): AndroidLibXrayLite ${{ steps.check.outputs.latest }} (Xray-core ${{ steps.check.outputs.core }})"
           git push origin HEAD:main

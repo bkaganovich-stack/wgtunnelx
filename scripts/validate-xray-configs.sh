@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Validates the configs produced by XrayConfigBuilder with a real Xray-core build:
 #   scripts/validate-xray-configs.sh <path-to-xray-binary> <dir-with-geoip.dat-and-geosite.dat>
-# The Xray version should match xray/libxray.version.
+# The Xray version should be the one xray/libxray.version is built from (scripts/fetch-xray.sh).
 set -euo pipefail
 XRAY=${1:?xray binary}
 GEO=${2:?geo dir}

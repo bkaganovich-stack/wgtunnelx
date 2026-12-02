@@ -3,14 +3,20 @@
 #   scripts/changelog.sh <version> [upstream-version] [xray-version]
 # The body is docs/release-notes/<version>.md without its heading; without that file an existing
 # entry keeps its text and a new one only names the WG Tunnel release it is based on. The upstream version defaults to the one in
-# <version>, the Xray version to the one in the existing entry or in the <version> tag.
+# <version>, the Xray version to the one in the existing entry or to the Xray-core that the
+# <version> tag's AndroidLibXrayLite is built from.
 # A replaced entry keeps its place and date; a new one goes on top, dated today (UTC).
 set -euo pipefail
 VERSION=${1:?version, e.g. 5.8.3-x.2}
 UPSTREAM=${2:-${VERSION%-x.*}}
 XRAY=${3:-}
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TAG_XRAY=$(git -C "$ROOT" show "refs/tags/$VERSION:xray/libxray.version" 2>/dev/null | tr -d '[:space:]' || true)
+# the Xray-core the tag's AndroidLibXrayLite is built from, which may carry another tag
+TAG_LIB=$(git -C "$ROOT" show "refs/tags/$VERSION:xray/libxray.version" 2>/dev/null | tr -d '[:space:]' || true)
+TAG_XRAY=""
+if [ -n "$TAG_LIB" ] && [ -z "$XRAY" ]; then
+  TAG_XRAY=$("$ROOT/scripts/xray-core-version.sh" "$TAG_LIB" 2>/dev/null | cut -d' ' -f1-2 || true)
+fi
 
 python3 -I - "$ROOT/CHANGELOG.md" "$ROOT/docs/release-notes/$VERSION.md" \
   "$VERSION" "$UPSTREAM" "$XRAY" "$TAG_XRAY" "$(date -u +%F)" <<'PY'
@@ -21,12 +27,12 @@ entry_re = re.compile(r"^## " + re.escape(version) + r" — (\S+)\n.*?(?=^## |\Z
 old = entry_re.search(text)
 
 if not xray and old:
-    found = re.search(r"Xray-core (v?[\w.]+)\.", old.group(0))
+    found = re.search(r"Xray-core (v?[\w.]+|commit [0-9a-f]+)\.", old.group(0))
     xray = found.group(1) if found else ""
 xray = xray or tag_xray
 if not xray:
     sys.exit(f"changelog.sh: no Xray-core version for {version}")
-if not xray.startswith("v"):
+if xray[0].isdigit():
     xray = "v" + xray
 
 if os.path.isfile(notes):

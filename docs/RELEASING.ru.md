@@ -131,7 +131,7 @@ git push
 
 `x-update-xray` раз в неделю проверяет релизы [2dust/AndroidLibXrayLite](https://github.com/2dust/AndroidLibXrayLite). Новая версия коммитится в `main` (`xray/libxray.version` и `xray/libxray.sha256`) только если тесты и `xray run -test` прошли, и попадает в ближайший релиз. Выпустить её сразу — `x-release`.
 
-Проверка конфигов скачивает релиз Xray-core с тем же тегом, что у релиза AndroidLibXrayLite. Иногда AndroidLibXrayLite публикует тег, которого у Xray-core нет (v26.11.26 в ноябре 2026): тогда шаг падает с `curl: (22) … 404`, и обновление повторяется раз в неделю, пока теги двух проектов снова не совпадут. Чинить ничего не нужно, версия в `main` остаётся прежней.
+Теги AndroidLibXrayLite не всегда совпадают с тегами Xray-core: иногда библиотеку пересобирают ради других зависимостей (v26.11.26 — это Xray-core v26.11.9 с более новым zstd). `scripts/xray-core-version.sh` берёт коммит Xray-core из `go.mod` AndroidLibXrayLite и находит релиз Xray-core на этом коммите; `scripts/fetch-xray.sh` скачивает этот релиз для проверки конфигов, а если релиза на коммите нет, собирает Xray-core из исходников через Go. В описании релиза и в `CHANGELOG.md` указывается эта версия Xray-core, а не тег AndroidLibXrayLite.
 
 ## Релиз изменений форка
 

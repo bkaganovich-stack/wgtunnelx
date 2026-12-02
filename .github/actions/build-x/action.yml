@@ -24,6 +24,7 @@ outputs:
   version-name:
     value: ${{ steps.collect.outputs.version_name }}
   xray-version:
+    description: Xray-core version the APKs carry, e.g. v26.11.9 (or "commit <sha>")
     value: ${{ steps.collect.outputs.xray_version }}
 
 runs:
@@ -69,12 +70,14 @@ runs:
       run: ./gradlew --no-configuration-cache :xray:testDebugUnitTest
 
     - name: Validate generated configs with Xray-core
+      id: xray
       shell: bash
       run: |
-        XRAY_TAG=$(tr -d '[:space:]' < xray/libxray.version)
-        mkdir -p "$RUNNER_TEMP/xray" "$RUNNER_TEMP/geo"
-        curl -fsSL -o "$RUNNER_TEMP/xray.zip" "https://github.com/XTLS/Xray-core/releases/download/${XRAY_TAG}/Xray-linux-64.zip"
-        unzip -q -o "$RUNNER_TEMP/xray.zip" -d "$RUNNER_TEMP/xray"
+        # the Xray-core that xray/libxray.version is built from, which may carry another tag
+        version=$(scripts/fetch-xray.sh "$RUNNER_TEMP/xray")
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "Xray-core $version (AndroidLibXrayLite $(tr -d '[:space:]' < xray/libxray.version))" >> "$GITHUB_STEP_SUMMARY"
+        mkdir -p "$RUNNER_TEMP/geo"
         for f in geoip.dat geosite.dat; do
           curl -fsSL -o "$RUNNER_TEMP/geo/$f" "https://raw.githubusercontent.com/runetfreedom/russia-v2ray-rules-dat/release/$f"
         done
@@ -104,4 +107,4 @@ runs:
         version_name=$(ls "$dir" | head -1 | sed -E 's/^wgtunnel-standalone-v(.*)\.apk$/\1/; s/-(arm64|armv7|x64|x86)$//')
         echo "dir=$dir" >> "$GITHUB_OUTPUT"
         echo "version_name=$version_name" >> "$GITHUB_OUTPUT"
-        echo "xray_version=$(tr -d '[:space:]' < xray/libxray.version)" >> "$GITHUB_OUTPUT"
+        echo "xray_version=${{ steps.xray.outputs.version }}" >> "$GITHUB_OUTPUT"

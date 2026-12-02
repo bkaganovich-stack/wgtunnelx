@@ -131,7 +131,7 @@ Then *Actions → x-upstream-release → Run workflow* (the tag field can stay e
 
 Once a week `x-update-xray` checks for [2dust/AndroidLibXrayLite](https://github.com/2dust/AndroidLibXrayLite) releases. A new version is committed to `main` (`xray/libxray.version` and `xray/libxray.sha256`) only if the tests and `xray run -test` pass, and it ships with the next release. To release it right away, run `x-release`.
 
-The validation step downloads the Xray-core release with the same tag as the AndroidLibXrayLite release. AndroidLibXrayLite sometimes publishes a tag that Xray-core never released (v26.11.26 in November 2026): the step then fails with `curl: (22) … 404`, and the update is retried every week until the two projects share a tag again. Nothing needs fixing, and the version in `main` stays as it was.
+AndroidLibXrayLite tags don't always match Xray-core: it is sometimes rebuilt for its other dependencies (v26.11.26 is Xray-core v26.11.9 with a newer zstd). `scripts/xray-core-version.sh` reads the Xray-core commit from the AndroidLibXrayLite `go.mod` and finds the Xray-core release on it; `scripts/fetch-xray.sh` downloads that release for the config validation, or builds Xray-core from source with Go when no release points at the commit. The release description and `CHANGELOG.md` name that Xray-core version, not the AndroidLibXrayLite tag.
 
 ## Releasing fork changes
 
