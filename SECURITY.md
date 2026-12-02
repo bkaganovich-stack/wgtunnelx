@@ -10,7 +10,7 @@ Please don't open a public issue. Report it privately through GitHub instead: **
 
 Helpful details:
 
-- the WG Tunnel X version (for example, `5.10.0-x.1`), the device and the Android version;
+- the WG Tunnel X version (for example, `5.10.0-x.2`), the device and the Android version;
 - what an attacker can do and under what conditions;
 - steps to reproduce or a proof of concept;
 - logs, if they help. Remove private keys, server addresses and other personal data first.
@@ -30,6 +30,8 @@ A vulnerability in WG Tunnel itself that affects the original app too should go 
 ## Supported versions
 
 Only the latest release gets security fixes. WG Tunnel X follows WG Tunnel's stable releases, so please update to the [latest release](https://github.com/bkaganovich-stack/wgtunnelx/releases/latest) before reporting.
+
+Fixes in Xray-core and AndroidLibXrayLite reach the app through a fork release: a new AndroidLibXrayLite version is picked up within a week, committed after the tests and config validation pass, and goes out with the next release. For security fixes a separate `-x.N` revision is released without waiting for WG Tunnel. 5.10.0-x.2 was such a release: AndroidLibXrayLite v26.12.2 with fixes for CVE-2026-116591 (zstd) and GO-2026-6278. Each release's description and [CHANGELOG.md](CHANGELOG.md) entry name its Xray-core version.
 
 ## Verifying releases
 
