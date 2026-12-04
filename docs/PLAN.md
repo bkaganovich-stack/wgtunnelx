@@ -126,6 +126,8 @@ Before `5.10.0-x.1` shipped, a debug build with a routed tunnel was checked on m
 
 `5.10.0-x.2` was installed on the same phone over `5.10.0-x.1` from the published APK: settings and tunnels were kept and the app starts without errors. A routed tunnel was then started on the phone with the new library, and it works.
 
+`5.10.1-x.1` was installed the same way over `5.10.0-x.2` from the published APK (checksum checked against `SHA256SUMS`): the app starts without errors, and a routed tunnel started on it works.
+
 So far only one device has been tested. Runs on other Android versions are still planned (section 6, stage 1).
 
 ## 5. Known limitations
