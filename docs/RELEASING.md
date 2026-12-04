@@ -82,7 +82,7 @@ By default keytool creates a PKCS12 keystore, where the key password is the same
 4. Tests → validation of the generated configs against a real Xray-core with the runetfreedom databases → signed `standaloneRelease` build.
 5. Only after a successful build: push to `main`, a commit with the release's `CHANGELOG.md` entry (see "Changelog" below), tag `X.Y.Z-x.1`, and a release with the APKs (`arm64`, `armv7`, universal), `SHA256SUMS`, the certificate fingerprint and the upstream release notes. The release is marked *latest*, and installed copies offer to update.
 
-The delay between an upstream release and the approval request is usually 15–30 minutes: GitHub may push scheduled runs back when it's under load, and sometimes skips them for hours (WG Tunnel 5.10.0 came out at 08:06 UTC, and no scheduled run picked it up until 5.10.0-x.1 was started by hand). If no approval request arrives within an hour, run *Actions → x-upstream-release → Run workflow* with the *upstream_tag* field empty.
+The delay between an upstream release and the approval request is usually 15–30 minutes: GitHub may push scheduled runs back when it's under load, and sometimes skips them for hours (WG Tunnel 5.10.0 came out at 08:06 UTC, and no scheduled run picked it up until 5.10.0-x.1 was started by hand; WG Tunnel 5.10.1 came out at 07:37 UTC, and the first scheduled run to pick it up started at 13:55). If no approval request arrives within an hour, run *Actions → x-upstream-release → Run workflow* with the *upstream_tag* field empty.
 
 ## Checking an upstream release locally
 

@@ -2,7 +2,7 @@
 
 **English** · [Русский](PLAN.ru.md)
 
-This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of December 2, 2026 (release 5.10.0-x.2); based on WG Tunnel 5.10.0 and Xray-core 26.11.9 (AndroidLibXrayLite 26.12.2).
+This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of December 4, 2026 (release 5.10.1-x.1); based on WG Tunnel 5.10.1 and Xray-core 26.11.9 (AndroidLibXrayLite 26.12.2).
 
 ## 1. Goal and scope
 
@@ -153,6 +153,7 @@ Done:
 - `5.9.1-x.2` came out on November 22: upstream strict split tunneling also protects tunnels with domain routing;
 - `5.10.0-x.1` came out on December 1 (WG Tunnel 5.10.0: Disallowed IPs, multihop, DoH authentication, auto-tunnel and recovery fixes); peer Disallowed IPs go direct on routed tunnels too;
 - `5.10.0-x.2` came out on December 2: AndroidLibXrayLite 26.12.2 on the same Xray-core 26.11.9, with fixes for CVE-2026-116591 (zstd) and GO-2026-6278;
+- `5.10.1-x.1` came out on December 4 (WG Tunnel 5.10.1: faster DoT lookups for encrypted tunnel DNS, encrypted DNS works with split tunneling, in-app updates no longer hang on some Android TV devices, unused permissions removed), with the same AndroidLibXrayLite 26.12.2;
 - `CHANGELOG.md` with every fork release, filled in by the releases themselves since November 23 (section 3);
 - a manual pass on a Pixel 11 Pro XL with Android 17 (section 4).
 
