@@ -2,6 +2,12 @@
 
 Changes in WG Tunnel X releases, newest first. A version is `<WG Tunnel version>-x.<fork revision>`; what changed in WG Tunnel itself is in [its releases](https://github.com/wgtunnel/android/releases). Downloads and signing details are on the [releases page](https://github.com/bkaganovich-stack/wgtunnelx/releases).
 
+## 5.10.1-x.1 — 2026-12-04
+
+WG Tunnel 5.10.1, Xray-core v26.11.9.
+
+- Based on [WG Tunnel 5.10.1](https://github.com/wgtunnel/android/releases/tag/5.10.1).
+
 ## 5.10.0-x.2 — 2026-12-02
 
 WG Tunnel 5.10.0, Xray-core v26.11.9.
