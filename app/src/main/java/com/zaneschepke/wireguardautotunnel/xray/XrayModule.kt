@@ -24,6 +24,7 @@ val xrayModule = module {
             delegate =
                 TunnelBackendProvider(
                     get(),
+                    get(),
                     get(named(Scope.APPLICATION)),
                     get(named(Dispatcher.IO)),
                 ),

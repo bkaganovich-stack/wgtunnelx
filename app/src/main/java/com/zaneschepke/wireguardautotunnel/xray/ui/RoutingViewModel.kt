@@ -24,6 +24,7 @@ import com.wgtunnelx.xray.model.RoutingSettings
 import com.zaneschepke.wireguardautotunnel.core.orchestration.TunnelCoordinator
 import com.zaneschepke.wireguardautotunnel.domain.enums.TunnelMode
 import com.zaneschepke.wireguardautotunnel.domain.model.InstalledPackage
+import com.zaneschepke.wireguardautotunnel.domain.repository.DisplaySettingsRepository
 import com.zaneschepke.wireguardautotunnel.domain.repository.GeneralSettingRepository
 import com.zaneschepke.wireguardautotunnel.domain.repository.InstalledPackageRepository
 import com.zaneschepke.wireguardautotunnel.domain.repository.TunnelRepository
@@ -73,6 +74,7 @@ class RoutingViewModel(
     private val packageRepository: InstalledPackageRepository,
     private val coordinator: TunnelCoordinator,
     settingsRepository: GeneralSettingRepository,
+    displaySettingsRepository: DisplaySettingsRepository,
 ) : AndroidViewModel(application) {
 
     private val store = routing.store
@@ -96,11 +98,12 @@ class RoutingViewModel(
                     list.map { TunnelItem(it.id, it.name) }
                 },
                 settingsRepository.flow,
-            ) { state, tunnels, general ->
+                displaySettingsRepository.flow,
+            ) { state, tunnels, general, display ->
                 state.copy(
                     tunnels = tunnels,
                     tunnelMode = general.tunnelMode,
-                    theme = general.theme,
+                    theme = display.theme,
                 )
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RoutingUiState())
