@@ -123,7 +123,7 @@ git push
 
 Then *Actions → x-upstream-release → Run workflow* (the tag field can stay empty).
 
-**"WG Tunnel X build for upstream X.Y.Z failed".** The merge went through, but the build or the tests didn't. Most often upstream changed an API that `RoutingTunnelProvider` relies on. Fix the code in `main` and run the workflow by hand. If the Xray config validation failed, look at the log of the *Validate generated configs* step.
+**"WG Tunnel X build for upstream X.Y.Z failed".** The merge went through, but the build or the tests didn't. Most often upstream changed an API that the fork's code relies on (in 5.11.0 upstream split its general settings: `TunnelBackendProvider` got a new parameter and the theme moved to `DisplaySettings`, which broke `XrayModule` and `RoutingViewModel`; the local check from "Checking an upstream release locally" caught it before approval). Fix the code in `main` and run the workflow by hand. If the Xray config validation failed, look at the log of the *Validate generated configs* step.
 
 **The schedule stopped running.** *Actions → x-upstream-release → Enable workflow*. It rarely comes to that: the workflow keeps itself alive once a day.
 

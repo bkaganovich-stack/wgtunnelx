@@ -10,7 +10,7 @@ Please don't open a public issue. Report it privately through GitHub instead: **
 
 Helpful details:
 
-- the WG Tunnel X version (for example, `5.10.1-x.1`), the device and the Android version;
+- the WG Tunnel X version (for example, `5.11.0-x.1`), the device and the Android version;
 - what an attacker can do and under what conditions;
 - steps to reproduce or a proof of concept;
 - logs, if they help. Remove private keys, server addresses and other personal data first.

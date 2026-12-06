@@ -2,7 +2,7 @@
 
 **English** · [Русский](PLAN.ru.md)
 
-This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of December 4, 2026 (release 5.10.1-x.1); based on WG Tunnel 5.10.1 and Xray-core 26.11.9 (AndroidLibXrayLite 26.12.2).
+This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of December 6, 2026 (release 5.11.0-x.1); based on WG Tunnel 5.11.0 and Xray-core 26.11.9 (AndroidLibXrayLite 26.12.2).
 
 ## 1. Goal and scope
 
@@ -142,6 +142,7 @@ So far only one device has been tested. Runs on other Android versions are still
 8. The Russian presets send the Telegram apps (`org.telegram.messenger`, `.web`, `.beta`, Telegram X) through the tunnel by app: Telegram dials its servers by address, IPv4 and IPv6, so domain and IP lists miss part of it, and whatever goes direct is blocked. Settings saved from these presets by an older version get the rule once, when the app updates.
 9. UDP reaches the tunnel through the SOCKS5 UDP relay of WG Tunnel's proxy mode. Its go-socks5 v0.1.0 crashes the whole app when a relayed UDP flow fails: `handleAssociate` calls `RemoteAddr().String()` on a nil address (fixed in go-socks5 v0.1.1). It happened once on 26.10, after a QUIC flow; the VPN was back in 7 seconds. Since 5.8.2-x.4 QUIC (UDP 443) that would enter the tunnel is refused by default (*No QUIC through the tunnel*), so it falls back to TCP and most UDP stays off the relay. The wgtunnel/core in WG Tunnel 5.9.1 and later (1.10.3, and 1.13.2 in 5.10.0) ships go-socks5 v0.1.3, which has the fix; the QUIC setting stays on by default until a routed tunnel has run with QUIC through the relay for a while without a crash.
 10. In proxy mode the WireGuard socket can keep sending from the address of a network that is gone, and the tunnel stays silent until it is restarted. Upstream recovery restarts it, but not while the screen is off: on 26.10 the tunnel was down for 4 minutes after a mobile network change. Since 5.8.2-x.4 `RoutedTunnelHealer` restarts the tunnel once per network, 5 seconds after it stops answering on a network it has not worked on yet; the local proxy keeps its port and credentials, so Xray carries on.
+11. Packet TTL (WG Tunnel 5.11.0, *Advanced*) is applied by the WireGuard backend to the tunnel's own traffic. The fork's Xray config doesn't set a TTL, so on a routed tunnel the traffic Xray sends direct most likely leaves with the system TTL and doesn't hide hotspot sharing. Not checked on a device yet.
 
 ## 6. Roadmap
 
@@ -156,6 +157,7 @@ Done:
 - `5.10.0-x.1` came out on December 1 (WG Tunnel 5.10.0: Disallowed IPs, multihop, DoH authentication, auto-tunnel and recovery fixes); peer Disallowed IPs go direct on routed tunnels too;
 - `5.10.0-x.2` came out on December 2: AndroidLibXrayLite 26.12.2 on the same Xray-core 26.11.9, with fixes for CVE-2026-116591 (zstd) and GO-2026-6278;
 - `5.10.1-x.1` came out on December 4 (WG Tunnel 5.10.1: faster DoT lookups for encrypted tunnel DNS, encrypted DNS works with split tunneling, in-app updates no longer hang on some Android TV devices, unused permissions removed), with the same AndroidLibXrayLite 26.12.2;
+- `5.11.0-x.1` came out on December 6 (WG Tunnel 5.11.0: tunnel details on the main screen, a Packet TTL setting, faster encrypted tunnel DNS, proxy settings validation, more reliable backup and restore); the fork's code was adapted to upstream splitting its general settings into separate tables;
 - `CHANGELOG.md` with every fork release, filled in by the releases themselves since November 23 (section 3);
 - a manual pass on a Pixel 11 Pro XL with Android 17 (section 4).
 

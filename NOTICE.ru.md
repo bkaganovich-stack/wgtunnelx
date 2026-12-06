@@ -14,7 +14,7 @@
 закреплён в `xray/libxray.version`, и `xray/libs/libv2ray.aar` можно заменить любой совместимой
 сборкой.
 
-WG Tunnel X 5.10.1-x.1 поставляется с AndroidLibXrayLite v26.12.2, собранной на Xray-core v26.11.9.
+WG Tunnel X 5.11.0-x.1 поставляется с AndroidLibXrayLite v26.12.2, собранной на Xray-core v26.11.9.
 Теги AndroidLibXrayLite не всегда совпадают с релизами Xray-core: используемый коммит Xray-core
 закреплён в её `go.mod`, а `scripts/xray-core-version.sh` выводит соответствующий релиз Xray-core.
 Версия Xray-core каждого релиза указана в его описании и в `CHANGELOG.md`.

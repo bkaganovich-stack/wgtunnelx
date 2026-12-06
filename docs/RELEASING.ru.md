@@ -123,7 +123,7 @@ git push
 
 Затем *Actions → x-upstream-release → Run workflow* (поле тега можно оставить пустым).
 
-**«WG Tunnel X build for upstream X.Y.Z failed».** Слияние прошло, сборка или тесты — нет. Чаще всего апстрим поменял API, которым пользуется `RoutingTunnelProvider`. Исправьте код в `main`, запустите workflow вручную. Если упала проверка конфигов Xray, смотрите лог шага *Validate generated configs*.
+**«WG Tunnel X build for upstream X.Y.Z failed».** Слияние прошло, сборка или тесты — нет. Чаще всего апстрим поменял API, которым пользуется код форка (в 5.11.0 апстрим разделил общие настройки: у `TunnelBackendProvider` появился новый параметр, а тема переехала в `DisplaySettings`, из-за чего сломались `XrayModule` и `RoutingViewModel`; это поймала локальная проверка из раздела «Проверка релиза апстрима локально» ещё до подтверждения). Исправьте код в `main`, запустите workflow вручную. Если упала проверка конфигов Xray, смотрите лог шага *Validate generated configs*.
 
 **Расписание перестало запускаться.** *Actions → x-upstream-release → Enable workflow*. Обычно до этого не доходит: workflow сам продлевает себе жизнь раз в сутки.
 
