@@ -21,6 +21,7 @@ import com.zaneschepke.wireguardautotunnel.core.tunnel.AppProvider
 import com.zaneschepke.wireguardautotunnel.core.tunnel.TunnelOriginHolder
 import com.zaneschepke.wireguardautotunnel.core.tunnel.TunnelProvider
 import com.zaneschepke.wireguardautotunnel.core.worker.UpdateCheckWorker
+import com.zaneschepke.wireguardautotunnel.data.backup.DatabaseBackup
 import com.zaneschepke.wireguardautotunnel.di.Dispatcher
 import com.zaneschepke.wireguardautotunnel.di.Scope
 import com.zaneschepke.wireguardautotunnel.di.appModule
@@ -30,7 +31,7 @@ import com.zaneschepke.wireguardautotunnel.di.dispatchersModule
 import com.zaneschepke.wireguardautotunnel.di.networkModule
 import com.zaneschepke.wireguardautotunnel.di.tunnelBackendProviderModule
 import com.zaneschepke.wireguardautotunnel.di.workerModule
-import com.zaneschepke.wireguardautotunnel.domain.repository.GeneralSettingRepository
+import com.zaneschepke.wireguardautotunnel.domain.repository.IntegrationSettingsRepository
 import com.zaneschepke.wireguardautotunnel.notification.NotificationService
 import com.zaneschepke.wireguardautotunnel.util.Constants
 import com.zaneschepke.wireguardautotunnel.util.ReleaseTree
@@ -86,6 +87,7 @@ class WireGuardAutoTunnel : Application(), KoinComponent, Configuration.Provider
     override fun onCreate() {
         super.onCreate()
         if (XrayProcess.isolate(this)) return
+        DatabaseBackup.applyPendingRestore(this)
         BackendLog.setMinLevel(if (BuildConfig.DEBUG) LogLevel.Debug else LogLevel.Info)
         startKoin {
             androidContext(this@WireGuardAutoTunnel)
@@ -147,7 +149,9 @@ class WireGuardAutoTunnel : Application(), KoinComponent, Configuration.Provider
         applicationScope.launch(ioDispatcher) {
             runCatching {
                 boostrapCoordinator.isReady.first { it }
-                if (get<GeneralSettingRepository>().getGeneralSettings().isShortcutsEnabled) {
+                if (
+                    get<IntegrationSettingsRepository>().getIntegrationSettings().isShortcutsEnabled
+                ) {
                     get<ShortcutManager>().addShortcuts()
                 }
             }
