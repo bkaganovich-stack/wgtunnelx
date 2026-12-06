@@ -49,7 +49,7 @@ Apps ─► TUN (WG Tunnel X VpnService) ─► Xray-core: sniffing + rules
                                           └─ dns-out ─► Xray DNS (tunneled domains are resolved through the tunnel)
 ```
 
-The tunnel is brought up by the stock WG Tunnel backend in userspace mode (the same one "Local proxy" uses), so AmneziaWG obfuscation, recovery and statistics keep working unchanged. Xray-core runs in a separate process: AmneziaWG and Xray are both written in Go, and two Go runtimes in one process get in each other's way. Details, limitations and the roadmap are in [docs/PLAN.md](docs/PLAN.md).
+The tunnel is brought up by the stock WG Tunnel backend in userspace mode (the same one "Local proxy" uses), so AmneziaWG obfuscation, recovery and statistics keep working unchanged. WG Tunnel's recovery doesn't restart a tunnel while the screen is off, so on top of it the fork restarts a routed tunnel that stops answering, screen on or off: once after a network change since 5.8.2-x.4, and since 5.11.0-x.2 again and again, with growing pauses, until it answers. Xray-core runs in a separate process: AmneziaWG and Xray are both written in Go, and two Go runtimes in one process get in each other's way. Details, limitations and the roadmap are in [docs/PLAN.md](docs/PLAN.md).
 
 ## Updates
 
