@@ -2,7 +2,7 @@
 
 **English** · [Русский](PLAN.ru.md)
 
-This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of December 6, 2026 (release 5.11.0-x.1); based on WG Tunnel 5.11.0 and Xray-core 26.11.9 (AndroidLibXrayLite 26.12.2).
+This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of December 6, 2026 (release 5.11.0-x.2); based on WG Tunnel 5.11.0 and Xray-core 26.11.9 (AndroidLibXrayLite 26.12.2).
 
 ## 1. Goal and scope
 
@@ -128,6 +128,8 @@ Before `5.10.0-x.1` shipped, a debug build with a routed tunnel was checked on m
 
 `5.10.1-x.1` was installed the same way over `5.10.0-x.2` from the published APK (checksum checked against `SHA256SUMS`): the app starts without errors, and a routed tunnel started on it works.
 
+`5.11.0-x.1` was installed over `5.10.1-x.1` the same way, and the settings database moved to upstream's new tables without errors. On a drive the same day the tunnel went down for 49 minutes and nothing restarted it until it was restarted by hand (section 5, item 10); the log showed no crash. `5.11.0-x.2`, which keeps restarting a tunnel that doesn't answer, was installed over it: the app starts without errors. The repeated restarts haven't been seen on the phone yet: that takes another outage, and the log should then show "not answering … restart N" lines.
+
 So far only one device has been tested. Runs on other Android versions are still planned (section 6, stage 1).
 
 ## 5. Known limitations
@@ -158,6 +160,7 @@ Done:
 - `5.10.0-x.2` came out on December 2: AndroidLibXrayLite 26.12.2 on the same Xray-core 26.11.9, with fixes for CVE-2026-116591 (zstd) and GO-2026-6278;
 - `5.10.1-x.1` came out on December 4 (WG Tunnel 5.10.1: faster DoT lookups for encrypted tunnel DNS, encrypted DNS works with split tunneling, in-app updates no longer hang on some Android TV devices, unused permissions removed), with the same AndroidLibXrayLite 26.12.2;
 - `5.11.0-x.1` came out on December 6 (WG Tunnel 5.11.0: tunnel details on the main screen, a Packet TTL setting, faster encrypted tunnel DNS, proxy settings validation, more reliable backup and restore); the fork's code was adapted to upstream splitting its general settings into separate tables;
+- `5.11.0-x.2` came out on December 6: a routed tunnel that stops answering is restarted again with growing pauses, screen on or off (section 5, item 10);
 - `CHANGELOG.md` with every fork release, filled in by the releases themselves since November 23 (section 3);
 - a manual pass on a Pixel 11 Pro XL with Android 17 (section 4).
 
