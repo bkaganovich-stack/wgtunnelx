@@ -2,6 +2,12 @@
 
 Changes in WG Tunnel X releases, newest first. A version is `<WG Tunnel version>-x.<fork revision>`; what changed in WG Tunnel itself is in [its releases](https://github.com/wgtunnel/android/releases). Downloads and signing details are on the [releases page](https://github.com/bkaganovich-stack/wgtunnelx/releases).
 
+## 5.11.0-x.2 — 2026-12-06
+
+WG Tunnel 5.11.0, Xray-core v26.11.9.
+
+- A tunnel with domain routing that stops answering is restarted again and again until it comes back, with growing pauses (up to every 10 minutes), even with the screen off. Before, it was restarted only once, after a network change, so on a network where it had already worked it could stay down until restarted by hand.
+
 ## 5.11.0-x.1 — 2026-12-06
 
 WG Tunnel 5.11.0, Xray-core v26.11.9.
