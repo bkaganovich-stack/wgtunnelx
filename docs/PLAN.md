@@ -130,7 +130,7 @@ Before `5.10.0-x.1` shipped, a debug build with a routed tunnel was checked on m
 
 `5.11.0-x.1` was installed over `5.10.1-x.1` the same way, and the settings database moved to upstream's new tables without errors. On a drive the same day the tunnel went down for 49 minutes and nothing restarted it until it was restarted by hand (section 5, item 10); the log showed no crash. `5.11.0-x.2`, which keeps restarting a tunnel that doesn't answer, was installed over it: the app starts without errors. The repeated restarts haven't been seen on the phone yet: that takes another outage, and the log should then show "not answering … restart N" lines.
 
-`5.12.0-x.1` was installed over `5.11.0-x.2` the same way: the app starts without errors. A routed tunnel and the new home screen widget haven't been tried on the phone yet.
+`5.12.0-x.1` was installed over `5.11.0-x.2` the same way: the app starts without errors. A routed tunnel started on it works, and so does one turned on and off from the new home screen widget.
 
 So far only one device has been tested. Runs on other Android versions are still planned (section 6, stage 1).
 
