@@ -73,7 +73,7 @@ By default keytool creates a PKCS12 keystore, where the key password is the same
 
 ## How the automation works
 
-1. Every 15 minutes `x-upstream-release` calls `GET /repos/wgtunnel/android/releases/latest`. This endpoint doesn't return drafts or pre-releases; on top of that, the workflow checks that the tag looks like `X.Y.Z`.
+1. On its schedule (every 15 minutes on paper, every few hours in practice, see below) `x-upstream-release` calls `GET /repos/wgtunnel/android/releases/latest`. This endpoint doesn't return drafts or pre-releases; on top of that, the workflow checks that the tag looks like `X.Y.Z`.
 2. If there's no fork release for that version yet, the tag is merged into `main` (`scripts/upstream-sync.sh`):
    - upstream workflows deleted in the fork stay deleted, new ones are removed;
    - in files that carry fork hooks, the upstream version is taken and the hooks are applied again (`scripts/apply-hooks.py`);
@@ -82,7 +82,7 @@ By default keytool creates a PKCS12 keystore, where the key password is the same
 4. Tests → validation of the generated configs against a real Xray-core with the runetfreedom databases → signed `standaloneRelease` build.
 5. Only after a successful build: push to `main`, a commit with the release's `CHANGELOG.md` entry (see "Changelog" below), tag `X.Y.Z-x.1`, and a release with the APKs (`arm64`, `armv7`, universal), `SHA256SUMS`, the certificate fingerprint and the upstream release notes. The release is marked *latest*, and installed copies offer to update.
 
-The delay between an upstream release and the approval request is usually 15–30 minutes: GitHub may push scheduled runs back when it's under load, and sometimes skips them for hours (WG Tunnel 5.10.0 came out at 08:06 UTC, and no scheduled run picked it up until 5.10.0-x.1 was started by hand; WG Tunnel 5.10.1 came out at 07:37 UTC, and the first scheduled run to pick it up started at 13:55; WG Tunnel 5.12.0 came out at 08:44 UTC, and an hour later no scheduled run had picked it up, so 5.12.0-x.1 was started by hand). If no approval request arrives within an hour, run *Actions → x-upstream-release → Run workflow* with the *upstream_tag* field empty.
+The schedule says every 15 minutes, but GitHub runs it far less often: from December 3 to 7, 2026 a scheduled run came every 6–9 hours. So the delay between an upstream release and the approval request ranges from minutes to most of a day: WG Tunnel 5.11.0 was picked up 17 minutes after it came out, 5.10.1 after more than 6 hours, and 5.10.0 and 5.12.0 were started by hand before any scheduled run picked them up (3.5 hours and an hour after they came out). If no approval request arrives within an hour, run *Actions → x-upstream-release → Run workflow* with the *upstream_tag* field empty. A scheduled run that starts meanwhile waits for the manual one (they share a concurrency group), then finds the release already out and stops: 5.12.0 had one like that.
 
 ## Checking an upstream release locally
 
