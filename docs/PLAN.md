@@ -2,7 +2,7 @@
 
 **English** · [Русский](PLAN.ru.md)
 
-This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of December 6, 2026 (release 5.11.0-x.2); based on WG Tunnel 5.11.0 and Xray-core 26.11.9 (AndroidLibXrayLite 26.12.2).
+This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of December 7, 2026 (release 5.12.0-x.1); based on WG Tunnel 5.12.0 and Xray-core 26.11.9 (AndroidLibXrayLite 26.12.2).
 
 ## 1. Goal and scope
 
@@ -161,6 +161,7 @@ Done:
 - `5.10.1-x.1` came out on December 4 (WG Tunnel 5.10.1: faster DoT lookups for encrypted tunnel DNS, encrypted DNS works with split tunneling, in-app updates no longer hang on some Android TV devices, unused permissions removed), with the same AndroidLibXrayLite 26.12.2;
 - `5.11.0-x.1` came out on December 6 (WG Tunnel 5.11.0: tunnel details on the main screen, a Packet TTL setting, faster encrypted tunnel DNS, proxy settings validation, more reliable backup and restore); the fork's code was adapted to upstream splitting its general settings into separate tables;
 - `5.11.0-x.2` came out on December 6: a routed tunnel that stops answering is restarted again with growing pauses, screen on or off (section 5, item 10);
+- `5.12.0-x.1` came out on December 7 (WG Tunnel 5.12.0: a home screen widget to toggle tunnels, the live config of a multihop entry tunnel, encrypted tunnel DNS on high-latency links, IPv6 on Wi-Fi and DNS fixes); the widget starts tunnels through the same path as the tiles, so routed tunnels keep their routing;
 - `CHANGELOG.md` with every fork release, filled in by the releases themselves since November 23 (section 3);
 - a manual pass on a Pixel 11 Pro XL with Android 17 (section 4).
 
