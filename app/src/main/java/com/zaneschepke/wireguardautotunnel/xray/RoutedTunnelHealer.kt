@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import timber.log.Timber
+import com.wgtunnelx.xray.XLog
 
 /**
  * WG Tunnel X: brings a routed tunnel back after the phone moves to another network.
@@ -64,7 +64,7 @@ class RoutedTunnelHealer(
             )
         }
             .onFailure {
-                Timber.tag(TAG).e(it, "Cannot watch the network")
+                XLog.tag(TAG).e(it, "Cannot watch the network")
                 return
             }
         scope.launch {
@@ -106,7 +106,7 @@ class RoutedTunnelHealer(
                 while (true) {
                     delay(restartDelay(restarts, fresh))
                     restarts++
-                    Timber.tag(TAG)
+                    XLog.tag(TAG)
                         .i(
                             "Tunnel %d is not answering %s, restarting it (restart %d)",
                             tunnelId,
@@ -114,8 +114,8 @@ class RoutedTunnelHealer(
                             restarts,
                         )
                     runCatching { backend.bounceTunnelDevice(tunnelId, false) }
-                        .onSuccess { Timber.tag(TAG).i("Tunnel %d restart done: %s", tunnelId, it) }
-                        .onFailure { Timber.tag(TAG).e(it, "Tunnel %d restart failed", tunnelId) }
+                        .onSuccess { XLog.tag(TAG).i("Tunnel %d restart done: %s", tunnelId, it) }
+                        .onFailure { XLog.tag(TAG).e(it, "Tunnel %d restart failed", tunnelId) }
                 }
             }
     }

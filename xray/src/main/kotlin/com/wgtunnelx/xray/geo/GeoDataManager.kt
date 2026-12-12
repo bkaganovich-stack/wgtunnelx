@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import timber.log.Timber
+import com.wgtunnelx.xray.XLog
 
 enum class GeoKind(val fileName: String, val prefix: String) {
     IP("geoip.dat", "geoip:"),
@@ -72,7 +72,7 @@ class GeoDataManager(context: Context) {
             } else {
                 runCatching { GeoCatalog.readCodes(dat).map { it.lowercase() }.toSet() }
                     .onSuccess { cache.writeText(it.sorted().joinToString("\n")) }
-                    .onFailure { Timber.e(it, "Cannot read ${dat.name}") }
+                    .onFailure { XLog.e(it, "Cannot read ${dat.name}") }
                     .getOrDefault(emptySet())
             }
         return GeoFileInfo(dat.length(), dat.lastModified(), codes)
@@ -109,7 +109,7 @@ class GeoDataManager(context: Context) {
                     tmp.delete()
                 }
                 codesFile(kind).writeText(codes.map { it.lowercase() }.sorted().joinToString("\n"))
-                Timber.i("Updated ${kind.fileName}: ${target.length()} bytes, ${codes.size} codes")
+                XLog.i("Updated ${kind.fileName}: ${target.length()} bytes, ${codes.size} codes")
             }
             tmp.delete()
             val info = loadInfo(kind)
@@ -126,7 +126,7 @@ class GeoDataManager(context: Context) {
                         result.exceptionOrNull()?.let { "${kind.fileName}: ${it.message ?: it}" },
                 )
             }
-            result.onFailure { Timber.e(it, "Failed to download ${kind.fileName}") }
+            result.onFailure { XLog.e(it, "Failed to download ${kind.fileName}") }
         }
 
     private fun fetch(url: String, target: File, onProgress: (Float?) -> Unit) {

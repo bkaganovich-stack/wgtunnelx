@@ -4,9 +4,9 @@ import android.app.Application
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.os.Build
-import android.util.Log
+import co.touchlab.kermit.Logger
+import co.touchlab.kermit.Severity
 import java.io.File
-import timber.log.Timber
 
 /**
  * Xray-core runs in its own process (`:xray`, see [com.wgtunnelx.xray.engine.XrayVpnService]).
@@ -31,7 +31,8 @@ object XrayProcess {
     fun isolate(app: Application): Boolean {
         if (!isXray(app)) return false
         val debuggable = app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-        Timber.plant(if (debuggable) Timber.DebugTree() else InfoTree())
+        // the app process sets up logging in its own startup, skipped here
+        Logger.setMinSeverity(if (debuggable) Severity.Debug else Severity.Info)
         return true
     }
 
@@ -43,8 +44,4 @@ object XrayProcess {
                 .getOrNull()
                 ?.takeIf { it.startsWith(context.packageName) }
         }
-
-    private class InfoTree : Timber.DebugTree() {
-        override fun isLoggable(tag: String?, priority: Int) = priority >= Log.INFO
-    }
 }

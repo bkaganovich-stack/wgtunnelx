@@ -14,7 +14,7 @@ import android.os.ParcelFileDescriptor
 import android.os.RemoteException
 import com.wgtunnelx.xray.engine.XrayIpc.toBundle
 import com.wgtunnelx.xray.engine.XrayIpc.toStart
-import timber.log.Timber
+import com.wgtunnelx.xray.XLog
 
 /**
  * The VPN that carries routed traffic: a TUN whose packets are read by Xray-core directly (Xray
@@ -47,7 +47,7 @@ class XrayVpnService : VpnService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == SERVICE_INTERFACE) {
             // Always-on VPN: let the app start its default tunnel the regular way
-            Timber.tag(TAG).i("Started by the system (Always-on VPN)")
+            XLog.tag(TAG).i("Started by the system (Always-on VPN)")
             sendBroadcast(
                 Intent(XrayAlwaysOnReceiver.ACTION)
                     .setClass(this, XrayAlwaysOnReceiver::class.java),
@@ -100,7 +100,7 @@ class XrayVpnService : VpnService() {
             core.start(start.configJson, fd.fd)
             report(EngineState.Running(start.tunnelId, System.currentTimeMillis(), core.version))
         } catch (e: Throwable) {
-            Timber.tag(TAG).e(e, "Failed to start routing")
+            XLog.tag(TAG).e(e, "Failed to start routing")
             teardown()
             report(EngineState.Failed(start.tunnelId, e.message ?: e.toString()))
         }
@@ -137,7 +137,7 @@ class XrayVpnService : VpnService() {
         try {
             addAllowedApplication(pkg)
         } catch (e: PackageManager.NameNotFoundException) {
-            Timber.tag(TAG).w("Included app not installed: %s", pkg)
+            XLog.tag(TAG).w("Included app not installed: %s", pkg)
         }
     }
 
@@ -145,12 +145,12 @@ class XrayVpnService : VpnService() {
         try {
             addDisallowedApplication(pkg)
         } catch (e: PackageManager.NameNotFoundException) {
-            Timber.tag(TAG).w("Excluded app not installed: %s", pkg)
+            XLog.tag(TAG).w("Excluded app not installed: %s", pkg)
         }
     }
 
     private fun stopRouting(reason: String) {
-        Timber.tag(TAG).i("Stopping routing (%s)", reason)
+        XLog.tag(TAG).i("Stopping routing (%s)", reason)
         teardown()
         activeTunnelId = null
         stopSelf()
@@ -159,7 +159,7 @@ class XrayVpnService : VpnService() {
     /** Stops Xray and closes the TUN. */
     private fun teardown() {
         core?.stop()
-        runCatching { tunFd?.close() }.onFailure { Timber.tag(TAG).w(it, "close tun") }
+        runCatching { tunFd?.close() }.onFailure { XLog.tag(TAG).w(it, "close tun") }
         tunFd = null
     }
 
@@ -168,7 +168,7 @@ class XrayVpnService : VpnService() {
         detachClient()
         val recipient = IBinder.DeathRecipient {
             handler.post {
-                Timber.tag(TAG).w("App process died, stopping routing")
+                XLog.tag(TAG).w("App process died, stopping routing")
                 client = null
                 clientDeath = null
                 stopRouting("app died")
@@ -193,7 +193,7 @@ class XrayVpnService : VpnService() {
     }
 
     private fun report(state: EngineState) {
-        Timber.tag(XrayCore.TAG).i("engine state -> %s", state)
+        XLog.tag(XrayCore.TAG).i("engine state -> %s", state)
         send(client, XrayIpc.MSG_STATE, state.toBundle())
     }
 
@@ -202,13 +202,13 @@ class XrayVpnService : VpnService() {
         try {
             target.send(Message.obtain(null, what).also { it.data = data })
         } catch (e: RemoteException) {
-            Timber.tag(TAG).w("App is gone, cannot report %d", what)
+            XLog.tag(TAG).w("App is gone, cannot report %d", what)
         }
     }
 
     override fun onRevoke() {
         handler.post {
-            Timber.tag(TAG).w("Routing VPN revoked")
+            XLog.tag(TAG).w("Routing VPN revoked")
             val id = activeTunnelId
             teardown()
             activeTunnelId = null

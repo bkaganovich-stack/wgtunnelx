@@ -25,10 +25,9 @@ dependencies {
     api(files(XrayLib.ensure(project)))
 
     implementation(libs.androidx.core.ktx)
-    implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.work.runtime)
-    implementation(libs.timber)
+    implementation(libs.kermit)
 
     testImplementation(libs.junit)
 }

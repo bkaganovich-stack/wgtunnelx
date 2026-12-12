@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import timber.log.Timber
+import com.wgtunnelx.xray.XLog
 
 /**
  * WG Tunnel X: keeps auto-tunnel alive and visible in release logs.
@@ -44,10 +44,10 @@ class AutoTunnelWatchdog(
 
     fun start() {
         runCatching { ServiceWorker.start(context) }
-            .onFailure { Timber.tag(TAG).e(it, "Cannot schedule the auto-tunnel check") }
+            .onFailure { XLog.tag(TAG).e(it, "Cannot schedule the auto-tunnel check") }
         scope.launch {
             stateHolder.active.collect { active ->
-                Timber.tag(TAG)
+                XLog.tag(TAG)
                     .i("Auto-tunnel service %s", if (active) "running" else "not running")
             }
         }
@@ -59,13 +59,13 @@ class AutoTunnelWatchdog(
                     .stableState
                     .map { it?.state?.describe() }
                     .distinctUntilChanged()
-                    .collect { Timber.tag(TAG).i("Auto-tunnel network: %s", it ?: "unknown") }
+                    .collect { XLog.tag(TAG).i("Auto-tunnel network: %s", it ?: "unknown") }
             }
         }
         scope.launch {
             tunnelCoordinator().actions.collect { event ->
                 val action = if (event is TunnelActionEvent.Started) "started" else "stopped"
-                Timber.tag(TAG).i("Tunnel %d %s by %s", event.tunnelId, action, event.source)
+                XLog.tag(TAG).i("Tunnel %d %s by %s", event.tunnelId, action, event.source)
             }
         }
         Handler(Looper.getMainLooper()).post {
@@ -80,9 +80,9 @@ class AutoTunnelWatchdog(
     private suspend fun resumeIfStopped() {
         if (stateHolder.active.value) return
         if (!settings.getAutoTunnelSettings().isAutoTunnelEnabled) return
-        Timber.tag(TAG).w("Auto-tunnel is enabled but its service was not running, starting it")
+        XLog.tag(TAG).w("Auto-tunnel is enabled but its service was not running, starting it")
         runCatching { coordinator.start() }
-            .onFailure { Timber.tag(TAG).e(it, "Cannot start the auto-tunnel service") }
+            .onFailure { XLog.tag(TAG).e(it, "Cannot start the auto-tunnel service") }
     }
 
     private companion object {

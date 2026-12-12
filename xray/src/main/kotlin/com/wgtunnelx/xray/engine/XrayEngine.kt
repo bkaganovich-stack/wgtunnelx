@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
-import timber.log.Timber
+import com.wgtunnelx.xray.XLog
 
 /**
  * App-side owner of the Xray routing session. The app talks to this class; it drives
@@ -98,7 +98,7 @@ class XrayEngine(context: Context, val geo: GeoDataManager) {
         return when (result) {
             is EngineState.Running -> Result.success(Unit)
             is EngineState.Failed -> {
-                Timber.tag(XrayCore.TAG).e("Routing failed to start: %s", result.message)
+                XLog.tag(XrayCore.TAG).e("Routing failed to start: %s", result.message)
                 stop()
                 _state.value = result
                 Result.failure(IllegalStateException(result.message))
@@ -108,7 +108,7 @@ class XrayEngine(context: Context, val geo: GeoDataManager) {
     }
 
     private suspend fun fail(tunnelId: Int, message: String): Result<Unit> {
-        Timber.tag(XrayCore.TAG).e(message)
+        XLog.tag(XrayCore.TAG).e(message)
         stop()
         _state.value = EngineState.Failed(tunnelId, message)
         return Result.failure(IllegalStateException(message))
@@ -134,7 +134,7 @@ class XrayEngine(context: Context, val geo: GeoDataManager) {
             // forget the binding first, so its death below is not taken for a crash
             synchronized(lock) { if (connection === conn) connection = null }
             if (!confirmed) {
-                Timber.tag(XrayCore.TAG).w("Xray did not confirm the stop, ending its process")
+                XLog.tag(XrayCore.TAG).w("Xray did not confirm the stop, ending its process")
                 killXrayProcess()
             }
             runCatching { appContext.unbindService(conn) }
@@ -161,7 +161,7 @@ class XrayEngine(context: Context, val geo: GeoDataManager) {
     }
 
     private fun onRemoteState(state: EngineState) {
-        Timber.tag(XrayCore.TAG).i("engine state -> %s", state)
+        XLog.tag(XrayCore.TAG).i("engine state -> %s", state)
         when (state) {
             EngineState.Stopped -> synchronized(lock) { connection }?.stopped?.complete(Unit)
             is EngineState.Revoked -> {
@@ -213,7 +213,7 @@ class XrayEngine(context: Context, val geo: GeoDataManager) {
                     Context.BIND_AUTO_CREATE or Context.BIND_IMPORTANT,
                 )
             }
-                .onFailure { Timber.tag(XrayCore.TAG).e(it, "Cannot bind the routing service") }
+                .onFailure { XLog.tag(XrayCore.TAG).e(it, "Cannot bind the routing service") }
                 .getOrDefault(false)
             if (!bound) {
                 runCatching { appContext.unbindService(conn) }
@@ -231,7 +231,7 @@ class XrayEngine(context: Context, val geo: GeoDataManager) {
         am.runningAppProcesses
             ?.filter { it.processName == name }
             ?.forEach {
-                Timber.tag(XrayCore.TAG).w("Killing %s (%d)", name, it.pid)
+                XLog.tag(XrayCore.TAG).w("Killing %s (%d)", name, it.pid)
                 Process.killProcess(it.pid)
             }
     }
@@ -245,7 +245,7 @@ class XrayEngine(context: Context, val geo: GeoDataManager) {
         val state = _state.value
         if (state !is EngineState.Running && state !is EngineState.Starting) return
         val id = activeTunnelId
-        Timber.tag(XrayCore.TAG).e("The Xray process died while routing tunnel %s", id)
+        XLog.tag(XrayCore.TAG).e("The Xray process died while routing tunnel %s", id)
         _state.value = EngineState.Failed(id, "The routing process stopped unexpectedly")
         if (state is EngineState.Running) revokeHandler?.invoke(id)
     }
@@ -277,7 +277,7 @@ class XrayEngine(context: Context, val geo: GeoDataManager) {
     }
 
     internal fun onAlwaysOn() {
-        alwaysOnHandler?.invoke() ?: Timber.w("Always-on trigger without handler")
+        alwaysOnHandler?.invoke() ?: XLog.w("Always-on trigger without handler")
     }
 
     companion object {

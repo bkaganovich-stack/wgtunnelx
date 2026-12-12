@@ -8,7 +8,7 @@ import libv2ray.CoreCallbackHandler
 import libv2ray.CoreController
 import libv2ray.Libv2ray
 import libv2ray.ProcessFinder
-import timber.log.Timber
+import com.wgtunnelx.xray.XLog
 
 /** Thin, thread-safe wrapper around the gomobile `libv2ray` (Xray-core) binding. */
 internal class XrayCore(assetDir: String, private val connectivity: ConnectivityManager?) {
@@ -30,7 +30,7 @@ internal class XrayCore(assetDir: String, private val connectivity: Connectivity
                     override fun shutdown(): Long = 0
 
                     override fun onEmitStatus(code: Long, message: String?): Long {
-                        Timber.tag(TAG).d("core status %d: %s", code, message)
+                        XLog.tag(TAG).d("core status %d: %s", code, message)
                         return 0
                     }
                 },
@@ -56,7 +56,7 @@ internal class XrayCore(assetDir: String, private val connectivity: Connectivity
     @Synchronized
     fun stop() {
         runCatching { if (controller.isRunning) controller.stopLoop() }
-            .onFailure { Timber.tag(TAG).e(it, "stopLoop failed") }
+            .onFailure { XLog.tag(TAG).e(it, "stopLoop failed") }
     }
 
     /** Returns and resets the per-outbound counters since the previous call. */

@@ -11,7 +11,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import timber.log.Timber
+import com.wgtunnelx.xray.XLog
 
 /**
  * Persists [RoutingSettings] as JSON in `files/xray/routing.json`.
@@ -40,13 +40,13 @@ class RoutingSettingsStore(context: Context) {
         if (!file.isFile) return RoutingSettings()
         val stored =
             runCatching { JSON.decodeFromString(RoutingSettings.serializer(), file.readText()) }
-                .onFailure { Timber.e(it, "Corrupt routing settings, using defaults") }
+                .onFailure { XLog.e(it, "Corrupt routing settings, using defaults") }
                 .getOrNull() ?: return RoutingSettings()
         val migrated = stored.migrated()
         if (migrated != stored) {
-            Timber.tag(TAG).i("Routing settings migrated from version %d", stored.version)
+            XLog.tag(TAG).i("Routing settings migrated from version %d", stored.version)
             runCatching { write(migrated) }
-                .onFailure { Timber.tag(TAG).e(it, "Cannot save migrated routing settings") }
+                .onFailure { XLog.tag(TAG).e(it, "Cannot save migrated routing settings") }
         }
         return migrated
     }

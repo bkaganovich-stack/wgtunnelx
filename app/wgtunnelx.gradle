@@ -47,3 +47,18 @@ androidComponents {
 }
 
 dependencies { implementation(project(":xray")) }
+
+// WG Tunnel 5.13 turned LeakCanary off in debug builds (the dependency is commented out for local
+// leak testing) but kept its config provider in src/debug, so upstream's debug build no longer
+// compiles. While that is so, compile the provider against LeakCanary without shipping it and use a
+// debug manifest without the provider, so debug builds run without LeakCanary as upstream intends.
+// Nothing here applies once upstream adds LeakCanary back or changes its debug manifest.
+def leakcanary = extensions.getByType(VersionCatalogsExtension).named("libs").findLibrary("leakcanary-android")
+def debugManifest = file("src/debug/AndroidManifest.xml")
+def onlyLeakProvider = debugManifest.exists() &&
+    (debugManifest.text =~ /android:name="([^"]+)"/).collect { it[1] } == [".debug.LeakCanaryConfigProvider"]
+if (leakcanary.present && onlyLeakProvider &&
+        !configurations.debugImplementation.dependencies.any { it.group == "com.squareup.leakcanary" }) {
+    dependencies { debugCompileOnly(leakcanary.get()) }
+    android.sourceSets.debug.manifest.srcFile("src/x/debug/AndroidManifest.xml")
+}

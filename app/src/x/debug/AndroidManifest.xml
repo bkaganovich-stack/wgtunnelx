@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Replaces src/debug/AndroidManifest.xml while upstream ships LeakCanary's provider without
+     LeakCanary, see app/wgtunnelx.gradle -->
+<manifest />

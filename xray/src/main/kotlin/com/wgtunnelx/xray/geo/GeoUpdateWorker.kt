@@ -10,7 +10,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.wgtunnelx.xray.XrayRouting
 import java.util.concurrent.TimeUnit
-import timber.log.Timber
+import com.wgtunnelx.xray.XLog
 
 /** Periodically refreshes geoip.dat / geosite.dat from the configured source. */
 class GeoUpdateWorker(context: Context, params: WorkerParameters) :
@@ -25,7 +25,7 @@ class GeoUpdateWorker(context: Context, params: WorkerParameters) :
             .fold(
                 onSuccess = { Result.success() },
                 onFailure = {
-                    Timber.w(it, "Geo update failed")
+                    XLog.w(it, "Geo update failed")
                     if (runAttemptCount < 3) Result.retry() else Result.failure()
                 },
             )

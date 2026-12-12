@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import timber.log.Timber
+import com.wgtunnelx.xray.XLog
 
 /**
  * WG Tunnel X: split routing on top of the upstream backend.
@@ -55,7 +55,7 @@ class RoutingTunnelProvider(
         routing.engine.alwaysOnHandler = { RuntimeManager.alwaysOnCallback?.alwaysOnTriggered() }
         routing.engine.revokeHandler = { id ->
             scope.launch {
-                Timber.tag(TAG)
+                XLog.tag(TAG)
                     .w("Routing ended on its own (revoke or crash), stopping tunnel %s", id)
                 if (id != null) stopTunnel(id) else stopActiveTunnels()
             }
@@ -69,7 +69,7 @@ class RoutingTunnelProvider(
                     if (routed !in status.activeTunnels.keys && routing.engine.isActive) {
                         mutex.withLock {
                             if (routedTunnelId == routed) {
-                                Timber.tag(TAG).i("Tunnel %d went down, stopping routing", routed)
+                                XLog.tag(TAG).i("Tunnel %d went down, stopping routing", routed)
                                 routing.engine.stop()
                                 routedTunnelId = null
                             }
@@ -87,7 +87,7 @@ class RoutingTunnelProvider(
     ): Result<Unit> = mutex.withLock {
         val settings = routing.store.current
         val routed = mode is BackendMode.Vpn && settings.appliesTo(tunnel.id)
-        Timber.tag(TAG)
+        XLog.tag(TAG)
             .i("Starting tunnel %d (%s), routing=%s", tunnel.id, mode::class.simpleName, routed)
         if (mode !is BackendMode.Vpn || !routed) {
             stopRoutingLocked()
@@ -136,7 +136,7 @@ class RoutingTunnelProvider(
             sessionParams(config, port, user, pass, settings)
                 .copy(strictSplit = strictSplit(tunnel.strictSplitTunnel, config))
         if (params.strictSplit != null && settings.useCustomConfig) {
-            Timber.tag(TAG).w("Strict split tunneling is not added to a custom Xray config")
+            XLog.tag(TAG).w("Strict split tunneling is not added to a custom Xray config")
         }
         val json = runCatching {
             XrayConfigBuilder.build(settings, params)
@@ -161,19 +161,19 @@ class RoutingTunnelProvider(
             .start(request)
             .onSuccess { routedTunnelId = tunnel.id }
             .onFailure {
-                Timber.tag(TAG).e(it, "Routing failed to start, stopping tunnel %d", tunnel.id)
+                XLog.tag(TAG).e(it, "Routing failed to start, stopping tunnel %d", tunnel.id)
                 delegate.stopTunnel(tunnel.id)
             }
     }
 
     override suspend fun stopTunnel(tunnelId: Int): Result<Unit> = mutex.withLock {
-        Timber.tag(TAG).i("Stopping tunnel %d", tunnelId)
+        XLog.tag(TAG).i("Stopping tunnel %d", tunnelId)
         if (routedTunnelId == tunnelId) stopRoutingLocked()
         delegate.stopTunnel(tunnelId)
     }
 
     override suspend fun stopActiveTunnels(): Result<Unit> = mutex.withLock {
-        Timber.tag(TAG).i("Stopping all tunnels")
+        XLog.tag(TAG).i("Stopping all tunnels")
         stopRoutingLocked()
         delegate.stopActiveTunnels()
     }
@@ -214,7 +214,7 @@ class RoutingTunnelProvider(
         val disallowed = config.peers.flatMap { it.disallowedIPs.cidrs() }.distinct()
         val effective = config.peers.flatMap { it.effectiveAllowedIPs.cidrs() }
         val hasIpv6 = iface.hasIpv6Address && effective.any { it.contains(':') }
-        if (!hasIpv6) Timber.tag(TAG).i("Tunnel has no IPv6, IPv6 connections are refused")
+        if (!hasIpv6) XLog.tag(TAG).i("Tunnel has no IPv6, IPv6 connections are refused")
         val packages = settings.rules.filter { it.enabled }.flatMap { it.packages }.toSet()
         return SessionParams(
             socksPort = port,
@@ -236,7 +236,7 @@ class RoutingTunnelProvider(
     private fun strictSplit(enabled: Boolean, config: Config): StrictSplit? {
         if (!enabled) return null
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            Timber.tag(TAG).w("Strict split tunneling needs Android 10 or newer, skipping it")
+            XLog.tag(TAG).w("Strict split tunneling needs Android 10 or newer, skipping it")
             return null
         }
         val self = context.packageName
@@ -256,7 +256,7 @@ class RoutingTunnelProvider(
                     )
                 else -> null
             }
-        Timber.tag(TAG).i("Strict split: %s", policy)
+        XLog.tag(TAG).i("Strict split: %s", policy)
         return policy
     }
 
@@ -265,7 +265,7 @@ class RoutingTunnelProvider(
         // the owner of a connection can only be looked up from Android 10 on; without a UID the
         // rule is dropped instead of being checked, and failing, for every connection
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            Timber.tag(TAG).w("App rules need Android 10 or newer, skipping them")
+            XLog.tag(TAG).w("App rules need Android 10 or newer, skipping them")
             return emptyMap()
         }
         val pm = context.packageManager
@@ -281,7 +281,7 @@ class RoutingTunnelProvider(
                     }
                 }
                 .toMap()
-        Timber.tag(TAG).i("App UIDs: %s; not installed: %s", uids, missing)
+        XLog.tag(TAG).i("App UIDs: %s; not installed: %s", uids, missing)
         return uids
     }
 
