@@ -26,6 +26,9 @@ concurrency:
 
 env:
   UPSTREAM_REPO: wgtunnel/android
+  # gh picks a remote named "upstream" (added by upstream-sync.sh) over origin, so without this
+  # `gh issue create` targets wgtunnel/android and fails with "Resource not accessible by integration".
+  GH_REPO: ${{ github.repository }}
 
 jobs:
   check:
