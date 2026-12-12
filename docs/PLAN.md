@@ -2,7 +2,7 @@
 
 **English** · [Русский](PLAN.ru.md)
 
-This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of December 7, 2026 (release 5.12.0-x.1); based on WG Tunnel 5.12.0 and Xray-core 26.11.9 (AndroidLibXrayLite 26.12.2).
+This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of December 12, 2026 (release 5.13.0-x.1); based on WG Tunnel 5.13.0 and Xray-core 26.11.9 (AndroidLibXrayLite 26.12.2).
 
 ## 1. Goal and scope
 
@@ -132,6 +132,8 @@ Before `5.10.0-x.1` shipped, a debug build with a routed tunnel was checked on m
 
 `5.12.0-x.1` was installed over `5.11.0-x.2` the same way: the app starts without errors. A routed tunnel started on it works, and so does one turned on and off from the new home screen widget.
 
+`5.13.0-x.1` was first tried as a debug build installed next to the release app: it starts without errors, and the fork's log entries come through the new logger.
+
 So far only one device has been tested. Runs on other Android versions are still planned (section 6, stage 1).
 
 ## 5. Known limitations
@@ -164,6 +166,7 @@ Done:
 - `5.11.0-x.1` came out on December 6 (WG Tunnel 5.11.0: tunnel details on the main screen, a Packet TTL setting, faster encrypted tunnel DNS, proxy settings validation, more reliable backup and restore); the fork's code was adapted to upstream splitting its general settings into separate tables;
 - `5.11.0-x.2` came out on December 6: a routed tunnel that stops answering is restarted again with growing pauses, screen on or off (section 5, item 10);
 - `5.12.0-x.1` came out on December 7 (WG Tunnel 5.12.0: a home screen widget to toggle tunnels, the live config of a multihop entry tunnel, encrypted tunnel DNS on high-latency links, IPv6 on Wi-Fi and DNS fixes); the widget starts tunnels through the same path as the tiles, so routed tunnels keep their routing;
+- `5.13.0-x.1` came out on December 12 (WG Tunnel 5.13.0: auto-tunnel no longer starts and stops a tunnel in a loop on unusable Wi-Fi and gets a Wi-Fi stop delay, lower battery use with the screen off, confirmation before rotating keys, a fix for tunnels stuck starting with a DNS search domain, no more lost log lines); upstream moved from Timber to Kermit, and the fork's code logs through Kermit too, with the same tags. The auto-tunnel fix targets the loop seen on the December 6 drive, when a running VPN made home Wi-Fi look unusable; not yet checked on a drive;
 - `CHANGELOG.md` with every fork release, filled in by the releases themselves since November 23 (section 3);
 - a manual pass on a Pixel 11 Pro XL with Android 17 (section 4).
 
@@ -187,7 +190,7 @@ Still to do:
 `AutoTunnelWatchdog` adds to the upstream auto-tunnel without changing its logic:
 
 - if auto-tunnel is on in the settings but its service isn't running (the process was force-stopped, the vendor's task manager killed it, or the app crashed twice in a row and Android decided not to restart the service), the service starts again as soon as the app comes to the foreground. The fork also schedules the upstream `ServiceWorker`, which checks the same thing every 15 minutes (upstream declares it but never starts it). After a force stop, Android cancels that job too until the app is launched again, and there's no way around that;
-- in release builds the upstream log has no auto-tunnel decisions (debug entries are dropped). The fork logs at INFO level with fixed tags `WgxAutoTunnel` and `WgxRouting` (R8 renames classes, so class-based tags are unreadable in release builds): the service state, the network it sees (type, first letter of the SSID, `usable`, VPN state) and every tunnel start/stop with its source (`USER` or `AUTO_TUNNEL`).
+- in release builds the upstream log has no auto-tunnel decisions (debug entries are dropped). The fork logs at INFO level with fixed tags `WgxAutoTunnel` and `WgxRouting` (R8 renames classes, so class-based tags are unreadable in release builds): the service state, the network it sees (type, first letter of the SSID, `usable`, VPN state) and every tunnel start/stop with its source (`USER` or `AUTO_TUNNEL`). Since 5.13.0-x.1 these entries go through Kermit, like upstream's, with the same tags.
 
 ## 7. Risks and how they're covered
 
