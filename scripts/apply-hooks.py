@@ -102,7 +102,9 @@ def hook_logcat(text):
     # Xray logs from its own process: read the whole app (logd only serves the app's own UID)
     if "--pid=" not in text:
         return text
+    # buildString form (up to WG Tunnel 5.12) and ProcessBuilder argument form (5.13 and later)
     new = re.sub(r'^[ \t]*append\(" --pid=\$pid"\)\n', "", text, flags=re.M)
+    new = re.sub(r'^[ \t]*"--pid=\$pid",\n', "", new, flags=re.M)
     if new == text:
         raise HookError("logcat --pid filter not found")
     return new
