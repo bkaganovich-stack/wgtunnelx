@@ -111,6 +111,8 @@ To release your merge, fast-forward `main` to it and push. The release job then 
 
 The workflow opens an issue, and the repository owner sees it (with an email notification).
 
+Before December 12, 2026 no issue was opened. The merge step adds a git remote named `upstream`, `gh` prefers it over `origin`, so the report steps tried to open the issue in `wgtunnel/android` and failed with "Resource not accessible by integration" (5.13.0 hit this when its first build failed). The workflow now sets `GH_REPO` to the fork's repository. If a run fails and no issue shows up, look at the log of its *Report merge conflicts* or *Report failure* step.
+
 **"Upstream X.Y.Z needs a manual merge".** Upstream changed code that overlaps with the fork outside the known hooks.
 
 ```sh
