@@ -65,10 +65,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -82,6 +82,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import co.touchlab.kermit.Logger
 import com.dokar.sonner.TextToastAction
 import com.dokar.sonner.Toast
 import com.dokar.sonner.ToastCloseButton
@@ -185,7 +186,8 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
-import timber.log.Timber
+
+private val log = Logger.withTag("MainActivity")
 
 class MainActivity : AppCompatActivity() {
 
@@ -677,7 +679,7 @@ class MainActivity : AppCompatActivity() {
                                 if (uiState.tunnelMode == TunnelMode.LOCK_DOWN) {
                                     AppAlertBanner(
                                         stringResource(R.string.locked_down)
-                                            .uppercase(Locale.current.platformLocale),
+                                            .uppercase(LocalLocale.current.platformLocale),
                                         OffWhite,
                                         AlertRed,
                                         modifier = Modifier.fillMaxWidth().zIndex(2f),
@@ -1120,7 +1122,7 @@ class MainActivity : AppCompatActivity() {
                     !name.endsWith(FileUtils.CONF_FILE_EXTENSION) &&
                         !name.endsWith(FileUtils.ZIP_FILE_EXTENSION)
                 ) {
-                    Timber.d("Ignoring non-config URI in handleIncomingIntent: $uri")
+                    log.d { "Ignoring non-config URI in handleIncomingIntent: $uri" }
                     return
                 }
                 pendingConfigImport.value = uri

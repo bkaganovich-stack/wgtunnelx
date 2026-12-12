@@ -8,15 +8,17 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import co.touchlab.kermit.Logger
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import timber.log.Timber
+
+private val log = Logger.withTag("Migrations")
 
 val MIGRATION_23_24 =
     fun(dataStore: DataStore<Preferences>): Migration {
         return object : Migration(23, 24) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                Timber.d("Starting migration from 23 to 24")
+                log.d { "Starting migration from 23 to 24" }
                 db.execSQL(
                     """
             CREATE TABLE IF NOT EXISTS `general_settings` (
@@ -127,9 +129,9 @@ val MIGRATION_23_24 =
                 FROM `Settings`
                 """,
                     )
-                    Timber.d("Migrated data to general_settings")
+                    log.d { "Migrated data to general_settings" }
                 } catch (e: Exception) {
-                    Timber.e(e, "Failed to migrate data to general_settings, inserting default row")
+                    log.e(e) { "Failed to migrate data to general_settings, inserting default row" }
                     db.execSQL("INSERT INTO `general_settings` DEFAULT VALUES")
                 }
 
@@ -158,12 +160,11 @@ val MIGRATION_23_24 =
                 FROM `Settings`
                 """,
                     )
-                    Timber.d("Migrated data to auto_tunnel_settings")
+                    log.d { "Migrated data to auto_tunnel_settings" }
                 } catch (e: Exception) {
-                    Timber.e(
-                        e,
-                        "Failed to migrate data to auto_tunnel_settings, inserting default row",
-                    )
+                    log.e(e) {
+                        "Failed to migrate data to auto_tunnel_settings, inserting default row"
+                    }
                     db.execSQL("INSERT INTO `auto_tunnel_settings` DEFAULT VALUES")
                 }
 
@@ -184,12 +185,11 @@ val MIGRATION_23_24 =
                 FROM `Settings`
                 """,
                     )
-                    Timber.d("Migrated data to monitoring_settings")
+                    log.d { "Migrated data to monitoring_settings" }
                 } catch (e: Exception) {
-                    Timber.e(
-                        e,
-                        "Failed to migrate data to monitoring_settings, inserting default row",
-                    )
+                    log.e(e) {
+                        "Failed to migrate data to monitoring_settings, inserting default row"
+                    }
                     db.execSQL("INSERT INTO `monitoring_settings` DEFAULT VALUES")
                 }
 
@@ -206,9 +206,9 @@ val MIGRATION_23_24 =
                 FROM `Settings`
                 """,
                     )
-                    Timber.d("Migrated data to dns_settings")
+                    log.d { "Migrated data to dns_settings" }
                 } catch (e: Exception) {
-                    Timber.e(e, "Failed to migrate data to dns_settings, inserting default row")
+                    log.e(e) { "Failed to migrate data to dns_settings, inserting default row" }
                     db.execSQL("INSERT INTO `dns_settings` DEFAULT VALUES")
                 }
 
@@ -230,7 +230,7 @@ val MIGRATION_23_24 =
                 """,
                     )
                 } catch (e: Exception) {
-                    Timber.e(e, "Failed to migrate data to tunnel_config")
+                    log.e(e) { "Failed to migrate data to tunnel_config" }
                 }
 
                 try {
@@ -280,7 +280,7 @@ val MIGRATION_23_24 =
                                 generalValues,
                             )
                         }
-                        Timber.d("Updated or inserted DataStore values in general_settings")
+                        log.d { "Updated or inserted DataStore values in general_settings" }
 
                         val monitoringValues =
                             ContentValues().apply {
@@ -303,16 +303,16 @@ val MIGRATION_23_24 =
                                 monitoringValues,
                             )
                         }
-                        Timber.d("Updated or inserted DataStore values in monitoring_settings")
+                        log.d { "Updated or inserted DataStore values in monitoring_settings" }
                     }
                 } catch (e: Exception) {
-                    Timber.e(e, "Failed to migrate datastore data")
+                    log.e(e) { "Failed to migrate datastore data" }
                 }
 
                 db.execSQL("DROP TABLE IF EXISTS `Settings`")
                 db.execSQL("DROP TABLE IF EXISTS `TunnelConfig`")
 
-                Timber.d("Migration 23 to 24 completed")
+                log.d { "Migration 23 to 24 completed" }
             }
         }
     }
@@ -414,9 +414,9 @@ val MIGRATION_25_26 =
 
 val MIGRATION_28_29 =
     object : Migration(28, 29) {
-        override fun migrate(database: SupportSQLiteDatabase) {
+        override fun migrate(db: SupportSQLiteDatabase) {
             // Migrate tunnel_config table
-            database.execSQL(
+            db.execSQL(
                 """
                 CREATE TABLE IF NOT EXISTS `tunnel_config_new` (
                     `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -439,7 +439,7 @@ val MIGRATION_28_29 =
                     .trimIndent(),
             )
 
-            database.execSQL(
+            db.execSQL(
                 """
                 INSERT INTO `tunnel_config_new` (
                     `id`, `name`, `wg_quick`, `tunnel_networks`, `is_mobile_data_tunnel`,
@@ -457,9 +457,9 @@ val MIGRATION_28_29 =
                     .trimIndent(),
             )
 
-            database.execSQL("DROP TABLE `tunnel_config`")
-            database.execSQL("ALTER TABLE `tunnel_config_new` RENAME TO `tunnel_config`")
-            database.execSQL(
+            db.execSQL("DROP TABLE `tunnel_config`")
+            db.execSQL("ALTER TABLE `tunnel_config_new` RENAME TO `tunnel_config`")
+            db.execSQL(
                 "CREATE UNIQUE INDEX IF NOT EXISTS `index_tunnel_config_name` ON `tunnel_config` (`name`)",
             )
         }
@@ -478,7 +478,7 @@ val MIGRATION_44_45 =
         private val general = "(SELECT * FROM general_settings ORDER BY id LIMIT 1)"
 
         override fun migrate(db: SupportSQLiteDatabase) {
-            Timber.d("Starting migration from 44 to 45")
+            log.d { "Starting migration from 44 to 45" }
 
             listOf(
                     "monitoring_settings",
@@ -596,7 +596,7 @@ val MIGRATION_44_45 =
                     "lockdown_settings",
                 )
                 .forEach { ensureRow(db, it) }
-            Timber.d("Migration from 44 to 45 complete")
+            log.d { "Migration from 44 to 45 complete" }
         }
 
         private fun keepActiveRow(db: SupportSQLiteDatabase, table: String) {

@@ -5,6 +5,7 @@ import android.content.ComponentCallbacks2
 import android.os.StrictMode
 import androidx.core.os.UserManagerCompat
 import androidx.work.Configuration
+import co.touchlab.kermit.Logger
 import com.wgtunnel.backend.Backend
 import com.wgtunnel.backend.BackendLog
 import com.wgtunnel.backend.LogLevel
@@ -34,7 +35,6 @@ import com.zaneschepke.wireguardautotunnel.di.workerModule
 import com.zaneschepke.wireguardautotunnel.domain.repository.IntegrationSettingsRepository
 import com.zaneschepke.wireguardautotunnel.notification.NotificationService
 import com.zaneschepke.wireguardautotunnel.util.Constants
-import com.zaneschepke.wireguardautotunnel.util.ReleaseTree
 import com.zaneschepke.wireguardautotunnel.xray.xrayModule
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -50,7 +50,8 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.context.GlobalContext.startKoin
 import org.koin.core.option.viewModelScopeFactory
 import org.koin.core.qualifier.named
-import timber.log.Timber
+
+private val log = Logger.withTag("WireGuardAutoTunnel")
 
 class WireGuardAutoTunnel : Application(), KoinComponent, Configuration.Provider {
 
@@ -109,13 +110,10 @@ class WireGuardAutoTunnel : Application(), KoinComponent, Configuration.Provider
         notificationService.createAllChannels()
 
         if (BuildConfig.DEBUG) {
-            Timber.plant(Timber.DebugTree())
             StrictMode.setThreadPolicy(
                 StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build(),
             )
             StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().detectAll().penaltyLog().build())
-        } else {
-            Timber.plant(ReleaseTree())
         }
 
         RuntimeManager.alwaysOnCallback = alwaysOnCallback
@@ -155,7 +153,7 @@ class WireGuardAutoTunnel : Application(), KoinComponent, Configuration.Provider
                     get<ShortcutManager>().addShortcuts()
                 }
             }
-                .onFailure { Timber.w(it, "Failed to refresh shortcuts") }
+                .onFailure { log.w(it) { "Failed to refresh shortcuts" } }
         }
     }
 
