@@ -2,6 +2,19 @@
 
 Changes in WG Tunnel X releases, newest first. A version is `<WG Tunnel version>-x.<fork revision>`; what changed in WG Tunnel itself is in [its releases](https://github.com/wgtunnel/android/releases). Downloads and signing details are on the [releases page](https://github.com/bkaganovich-stack/wgtunnelx/releases).
 
+## 5.13.0-x.1 — 2026-12-12
+
+WG Tunnel 5.13.0, Xray-core v26.11.9.
+
+- Based on [WG Tunnel 5.13.0](https://github.com/wgtunnel/android/releases/tag/5.13.0):
+  - auto-tunnel no longer starts and stops a tunnel in a loop on unusable Wi-Fi, and has a Wi-Fi stop delay setting;
+  - lower battery use with the screen off: tunnel stats are not polled then;
+  - confirmation before rotating a tunnel's keys;
+  - tunnels without an MTU use 1280 in proxy mode too, the mode routed tunnels run in;
+  - tunnels no longer get stuck starting when the DNS line has a search domain;
+  - log lines are no longer lost.
+- The fork's code logs through Kermit, which WG Tunnel now uses, with the same tags (`WgxAutoTunnel`, `WgxRouting`).
+
 ## 5.12.0-x.1 — 2026-12-07
 
 WG Tunnel 5.12.0, Xray-core v26.11.9.
