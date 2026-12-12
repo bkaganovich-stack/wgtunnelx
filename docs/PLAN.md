@@ -132,7 +132,7 @@ Before `5.10.0-x.1` shipped, a debug build with a routed tunnel was checked on m
 
 `5.12.0-x.1` was installed over `5.11.0-x.2` the same way: the app starts without errors. A routed tunnel started on it works, and so does one turned on and off from the new home screen widget.
 
-`5.13.0-x.1` was first tried as a debug build installed next to the release app: it starts without errors, and the fork's log entries come through the new logger.
+`5.13.0-x.1` was first tried as a debug build installed next to the release app: it starts without errors, and the fork's log entries come through the new logger. The release build was then installed over `5.12.0-x.1` from the published APK (checksum checked against `SHA256SUMS`): the app starts without errors, and a routed tunnel started on it works.
 
 So far only one device has been tested. Runs on other Android versions are still planned (section 6, stage 1).
 
