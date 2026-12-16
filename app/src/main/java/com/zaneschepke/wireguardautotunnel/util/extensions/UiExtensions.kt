@@ -29,9 +29,9 @@ import com.wgtunnel.backend.state.ActiveTunnel
 import com.zaneschepke.networkmonitor.AndroidNetworkMonitor
 import com.zaneschepke.wireguardautotunnel.R
 import com.zaneschepke.wireguardautotunnel.domain.enums.BootstrapDnsProtocol
-import com.zaneschepke.wireguardautotunnel.domain.enums.ForeignDnsPolicy
 import com.zaneschepke.wireguardautotunnel.domain.enums.SplitDnsSuffixTarget
 import com.zaneschepke.wireguardautotunnel.domain.enums.StatisticRefresh
+import com.zaneschepke.wireguardautotunnel.domain.enums.TransitDnsPolicy
 import com.zaneschepke.wireguardautotunnel.domain.enums.TunnelDnsMode
 import com.zaneschepke.wireguardautotunnel.domain.enums.TunnelDnsProtocol
 import com.zaneschepke.wireguardautotunnel.domain.enums.TunnelMode
@@ -126,11 +126,11 @@ fun TunnelDnsProtocol.asIcon(): ImageVector {
     }
 }
 
-fun ForeignDnsPolicy.asIcon(): ImageVector {
+fun TransitDnsPolicy.asIcon(): ImageVector {
     return when (this) {
-        ForeignDnsPolicy.Redirect -> Icons.AutoMirrored.Outlined.Forward
-        ForeignDnsPolicy.Block -> Icons.Outlined.Block
-        ForeignDnsPolicy.Allow -> Icons.Outlined.LockOpen
+        TransitDnsPolicy.Redirect -> Icons.AutoMirrored.Outlined.Forward
+        TransitDnsPolicy.Block -> Icons.Outlined.Block
+        TransitDnsPolicy.Allow -> Icons.Outlined.LockOpen
     }
 }
 
@@ -219,25 +219,26 @@ fun ActiveTunnel.uptimeText(context: Context, now: Long): String? {
 }
 
 fun ActiveTunnel.proxyStatusTexts(context: Context): List<String> {
-    val proxyConfig = (mode as? BackendMode.Proxy.Standard)?.proxyConfig ?: return emptyList()
+    (val socks5, val http) =
+        (mode as? BackendMode.Proxy.Standard)?.proxyConfig ?: return emptyList()
     return buildList {
-        proxyConfig.socks5?.let { socks5 ->
-            val protected = !socks5.username.isNullOrBlank() || !socks5.password.isNullOrBlank()
+        socks5?.let { (val host, val port, val username, val password) ->
+            val protected = !username.isNullOrBlank() || !password.isNullOrBlank()
             add(
                 context.getString(
                     if (protected) R.string.socks5_proxy_protected_template
                     else R.string.socks5_proxy_template,
-                    "${socks5.host}:${socks5.port}",
+                    "$host:$port",
                 ),
             )
         }
-        proxyConfig.http?.let { http ->
-            val protected = !http.username.isNullOrBlank() || !http.password.isNullOrBlank()
+        http?.let { (val host, val port, val username, val password) ->
+            val protected = !username.isNullOrBlank() || !password.isNullOrBlank()
             add(
                 context.getString(
                     if (protected) R.string.http_proxy_protected_template
                     else R.string.http_proxy_template,
-                    "${http.host}:${http.port}",
+                    "$host:$port",
                 ),
             )
         }

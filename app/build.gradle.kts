@@ -216,6 +216,7 @@ dependencies {
     implementation(libs.bundles.androidx.core.full)
     implementation(libs.bundles.androidx.lifecycle.core)
     implementation(libs.bundles.androidx.appcompat)
+    implementation(libs.androidx.biometric)
 
     // Compose setup
     implementation(platform(libs.androidx.compose.bom))
@@ -273,8 +274,7 @@ dependencies {
     androidTestImplementation(libs.androidx.room.testing)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.manifest)
-// Local dev leak testing
-//    debugImplementation(libs.leakcanary.android)
+    debugImplementation(libs.leakcanary.android)
 
     // DI
     implementation(platform(libs.koin.bom))
