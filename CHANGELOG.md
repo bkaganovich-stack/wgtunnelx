@@ -2,6 +2,19 @@
 
 Changes in WG Tunnel X releases, newest first. A version is `<WG Tunnel version>-x.<fork revision>`; what changed in WG Tunnel itself is in [its releases](https://github.com/wgtunnel/android/releases). Downloads and signing details are on the [releases page](https://github.com/bkaganovich-stack/wgtunnelx/releases).
 
+## 5.14.0-x.1 — 2026-12-16
+
+WG Tunnel 5.14.0, Xray-core v26.11.9.
+
+- Based on [WG Tunnel 5.14.0](https://github.com/wgtunnel/android/releases/tag/5.14.0):
+  - app lock can use your fingerprint, face or screen lock instead of a PIN;
+  - an option to choose whether tiles, the widget and shortcuts need unlocking;
+  - the Block option for transit DNS also blocks DNS over TLS and QUIC;
+  - auto-tunnel keeps a manual start or stop after a brief disconnect;
+  - fixes for DoH servers with a username and password, and for the log screen in long sessions.
+- Multihop tunnels with domain routing respect the apps that the entry tunnel bypasses, like other multihop tunnels do since WG Tunnel 5.14.0. If that leaves no app for the tunnel, it doesn't start and shows an error.
+- AndroidLibXrayLite v26.12.11 (was v26.12.2), still on Xray-core v26.11.9: fixes for deadlocks when the core starts and stops.
+
 ## 5.13.0-x.1 — 2026-12-12
 
 WG Tunnel 5.13.0, Xray-core v26.11.9.
