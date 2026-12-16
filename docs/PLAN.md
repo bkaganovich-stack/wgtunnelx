@@ -2,7 +2,7 @@
 
 **English** · [Русский](PLAN.ru.md)
 
-This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of December 12, 2026 (release 5.13.0-x.1); based on WG Tunnel 5.13.0 and Xray-core 26.11.9 (AndroidLibXrayLite 26.12.2).
+This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of December 16, 2026 (release 5.14.0-x.1); based on WG Tunnel 5.14.0 and Xray-core 26.11.9 (AndroidLibXrayLite 26.12.11).
 
 ## 1. Goal and scope
 
@@ -143,7 +143,7 @@ So far only one device has been tested. Runs on other Android versions are still
 3. The tunnel's `AllowedIPs` limit what can go through `proxy`. Routing needs `0.0.0.0/0, ::/0`; private networks from `AllowedIPs` are automatically pinned to the tunnel ahead of the "local network direct" rule. Peer `DisallowedIPs` (WG Tunnel 5.10.0) go direct ahead of every rule, user rules included, since the tunnel drops them and WG Tunnel lets them bypass the VPN.
 4. Per-app rules need Android 10+ (`ConnectivityManager.getConnectionOwnerUid`). So does upstream strict split tunneling on a routed tunnel: since 5.9.1-x.2 the generated Xray config refuses TUN connections by UID (excluded apps, or apps outside the included list, plus owners that can't be identified), the way WG Tunnel's own TUN filter does. A custom Xray config is used as written, without it.
 5. APK size: the Xray core adds about 33 MB of native code per architecture.
-6. The routing screen is a separate Activity, so the app's PIN lock doesn't cover it (the rules contain no secrets).
+6. The routing screen is a separate Activity, so the app lock (PIN or, since WG Tunnel 5.14.0, the device's screen lock) doesn't cover it (the rules contain no secrets).
 7. If the tunnel has no IPv6, every IPv6 connection outside the local network is refused at once, so apps fall back to IPv4 right away. The VPN interface still takes IPv6 so it can't leak, and DNS answers without AAAA records anyway. Before 5.8.2-x.3 such connections were accepted and failed seconds later, and Telegram kept retrying its IPv6 servers.
 8. The Russian presets send the Telegram apps (`org.telegram.messenger`, `.web`, `.beta`, Telegram X) through the tunnel by app: Telegram dials its servers by address, IPv4 and IPv6, so domain and IP lists miss part of it, and whatever goes direct is blocked. Settings saved from these presets by an older version get the rule once, when the app updates.
 9. UDP reaches the tunnel through the SOCKS5 UDP relay of WG Tunnel's proxy mode. Its go-socks5 v0.1.0 crashes the whole app when a relayed UDP flow fails: `handleAssociate` calls `RemoteAddr().String()` on a nil address (fixed in go-socks5 v0.1.1). It happened once on 26.10, after a QUIC flow; the VPN was back in 7 seconds. Since 5.8.2-x.4 QUIC (UDP 443) that would enter the tunnel is refused by default (*No QUIC through the tunnel*), so it falls back to TCP and most UDP stays off the relay. The wgtunnel/core in WG Tunnel 5.9.1 and later (1.10.3, and 1.13.2 in 5.10.0) ships go-socks5 v0.1.3, which has the fix; the QUIC setting stays on by default until a routed tunnel has run with QUIC through the relay for a while without a crash.
@@ -167,6 +167,7 @@ Done:
 - `5.11.0-x.2` came out on December 6: a routed tunnel that stops answering is restarted again with growing pauses, screen on or off (section 5, item 10);
 - `5.12.0-x.1` came out on December 7 (WG Tunnel 5.12.0: a home screen widget to toggle tunnels, the live config of a multihop entry tunnel, encrypted tunnel DNS on high-latency links, IPv6 on Wi-Fi and DNS fixes); the widget starts tunnels through the same path as the tiles, so routed tunnels keep their routing;
 - `5.13.0-x.1` came out on December 12 (WG Tunnel 5.13.0: auto-tunnel no longer starts and stops a tunnel in a loop on unusable Wi-Fi and gets a Wi-Fi stop delay, lower battery use with the screen off, confirmation before rotating keys, a fix for tunnels stuck starting with a DNS search domain, no more lost log lines); upstream moved from Timber to Kermit, and the fork's code logs through Kermit too, with the same tags. The auto-tunnel fix targets the loop seen on the December 6 drive, when a running VPN made home Wi-Fi look unusable; not yet checked on a drive;
+- `5.14.0-x.1`, December 16 (WG Tunnel 5.14.0: app lock with a fingerprint, face or screen lock, a choice whether tiles, the widget and shortcuts need unlocking, the Block option for transit DNS covers DoT and DoQ, auto-tunnel keeps a manual start or stop after a brief disconnect), with AndroidLibXrayLite 26.12.11 on the same Xray-core 26.11.9. Upstream now applies the multihop entry tunnel's bypassed apps to the exit, but only in VPN mode, and a routed tunnel runs the backend in proxy mode; `RoutingTunnelProvider` therefore does the same merge (`MultihopApps`) for the app list of its own VPN and for strict split tunneling. Covered by unit tests, not yet checked on a device;
 - `CHANGELOG.md` with every fork release, filled in by the releases themselves since November 23 (section 3);
 - a manual pass on a Pixel 11 Pro XL with Android 17 (section 4).
 
