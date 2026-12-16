@@ -4,11 +4,13 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import com.wgtunnel.backend.Tunnel
+import com.wgtunnel.backend.exception.BackendException
 import com.wgtunnel.backend.model.BackendMode
 import com.wgtunnel.backend.model.ProxyConfig
 import com.wgtunnel.backend.model.dns.TunnelDnsConfig
 import com.wgtunnel.backend.service.RuntimeManager
 import com.wgtunnel.parser.Config
+import com.wgtunnel.parser.MultihopApps
 import com.wgtunnelx.xray.XrayRouting
 import com.wgtunnelx.xray.config.RuleProblem
 import com.wgtunnelx.xray.config.RuleValidator
@@ -110,6 +112,11 @@ class RoutingTunnelProvider(
             return Result.failure(RoutingConfigException(problems))
         }
 
+        val appConfig =
+            withEntryApps(config, outerConfig).getOrElse {
+                return Result.failure(it)
+            }
+
         stopRoutingLocked()
         val port = freeLocalPort()
         val user = "x" + randomToken(6)
@@ -134,7 +141,7 @@ class RoutingTunnelProvider(
 
         val params =
             sessionParams(config, port, user, pass, settings)
-                .copy(strictSplit = strictSplit(tunnel.strictSplitTunnel, config))
+                .copy(strictSplit = strictSplit(tunnel.strictSplitTunnel, appConfig))
         if (params.strictSplit != null && settings.useCustomConfig) {
             XLog.tag(TAG).w("Strict split tunneling is not added to a custom Xray config")
         }
@@ -151,8 +158,8 @@ class RoutingTunnelProvider(
                 sessionName = tunnel.name,
                 params = params,
                 configJson = json,
-                includedApps = config.`interface`.allIncludedApps,
-                excludedApps = config.`interface`.allExcludedApps,
+                includedApps = appConfig.`interface`.allIncludedApps,
+                excludedApps = appConfig.`interface`.allExcludedApps,
                 metered = tunnel.isMetered,
                 strictSplit = params.strictSplit != null && !settings.useCustomConfig,
                 configureIntent = appProvider.createVpnConfigurePendingIntent(context),
@@ -330,3 +337,21 @@ fun RuleProblem.describe(): String =
         is RuleProblem.UnknownCategory -> "$ruleName: '$category' not found in $fileName"
         is RuleProblem.InvalidValue -> "$ruleName: invalid $field '$value'"
     }
+
+/**
+ * [exit] with the apps its multihop [entry] excludes. Upstream merges them only in VPN mode, and a
+ * routed tunnel runs the backend in proxy mode while its VPN is the engine's.
+ */
+internal fun withEntryApps(exit: Config, entry: Config?): Result<Config> {
+    if (entry == null) return Result.success(exit)
+    return when (val merged = MultihopApps.merge(exit, entry)) {
+        is MultihopApps.Result.Merged -> Result.success(merged.exit)
+        is MultihopApps.Result.NoAppsLeft ->
+            Result.failure(
+                BackendException.MultihopNoAppsLeft(
+                    "The multihop entry tunnel excludes every app this tunnel includes",
+                    merged.included,
+                ),
+            )
+    }
+}
