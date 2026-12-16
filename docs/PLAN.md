@@ -134,6 +134,8 @@ Before `5.10.0-x.1` shipped, a debug build with a routed tunnel was checked on m
 
 `5.13.0-x.1` was first tried as a debug build installed next to the release app: it starts without errors, and the fork's log entries come through the new logger. The release build was then installed over `5.12.0-x.1` from the published APK (checksum checked against `SHA256SUMS`): the app starts without errors, and a routed tunnel started on it works.
 
+`5.14.0-x.1` was installed over `5.13.0-x.1` from the published APK (checksum checked against `SHA256SUMS`): the app starts without errors, the routed tunnel and auto-tunnel came back on their own after the update, and the tunnel works. Multihop with apps bypassed by the entry tunnel hasn't been tried on the phone.
+
 So far only one device has been tested. Runs on other Android versions are still planned (section 6, stage 1).
 
 ## 5. Known limitations
@@ -167,7 +169,7 @@ Done:
 - `5.11.0-x.2` came out on December 6: a routed tunnel that stops answering is restarted again with growing pauses, screen on or off (section 5, item 10);
 - `5.12.0-x.1` came out on December 7 (WG Tunnel 5.12.0: a home screen widget to toggle tunnels, the live config of a multihop entry tunnel, encrypted tunnel DNS on high-latency links, IPv6 on Wi-Fi and DNS fixes); the widget starts tunnels through the same path as the tiles, so routed tunnels keep their routing;
 - `5.13.0-x.1` came out on December 12 (WG Tunnel 5.13.0: auto-tunnel no longer starts and stops a tunnel in a loop on unusable Wi-Fi and gets a Wi-Fi stop delay, lower battery use with the screen off, confirmation before rotating keys, a fix for tunnels stuck starting with a DNS search domain, no more lost log lines); upstream moved from Timber to Kermit, and the fork's code logs through Kermit too, with the same tags. The auto-tunnel fix targets the loop seen on the December 6 drive, when a running VPN made home Wi-Fi look unusable; not yet checked on a drive;
-- `5.14.0-x.1`, December 16 (WG Tunnel 5.14.0: app lock with a fingerprint, face or screen lock, a choice whether tiles, the widget and shortcuts need unlocking, the Block option for transit DNS covers DoT and DoQ, auto-tunnel keeps a manual start or stop after a brief disconnect), with AndroidLibXrayLite 26.12.11 on the same Xray-core 26.11.9. Upstream now applies the multihop entry tunnel's bypassed apps to the exit, but only in VPN mode, and a routed tunnel runs the backend in proxy mode; `RoutingTunnelProvider` therefore does the same merge (`MultihopApps`) for the app list of its own VPN and for strict split tunneling. Covered by unit tests, not yet checked on a device;
+- `5.14.0-x.1` came out on December 16 (WG Tunnel 5.14.0: app lock with a fingerprint, face or screen lock, a choice whether tiles, the widget and shortcuts need unlocking, the Block option for transit DNS covers DoT and DoQ, auto-tunnel keeps a manual start or stop after a brief disconnect), with AndroidLibXrayLite 26.12.11 on the same Xray-core 26.11.9. Upstream now applies the multihop entry tunnel's bypassed apps to the exit, but only in VPN mode, and a routed tunnel runs the backend in proxy mode; `RoutingTunnelProvider` therefore does the same merge (`MultihopApps`) for the app list of its own VPN and for strict split tunneling. Covered by unit tests, not yet checked on a device;
 - `CHANGELOG.md` with every fork release, filled in by the releases themselves since November 23 (section 3);
 - a manual pass on a Pixel 11 Pro XL with Android 17 (section 4).
 
