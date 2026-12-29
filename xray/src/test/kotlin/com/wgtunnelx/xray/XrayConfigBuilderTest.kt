@@ -52,12 +52,13 @@ class XrayConfigBuilderTest {
         val config = build(RoutingSettings(enabled = true))
         val proxy = config["outbounds"]!!.jsonArray.first().jsonObject
         assertEquals("proxy", proxy["tag"]!!.jsonPrimitive.content)
-        val server = proxy["settings"]!!.jsonObject["servers"]!!.jsonArray.first().jsonObject
-        assertEquals("127.0.0.1", server["address"]!!.jsonPrimitive.content)
-        assertEquals(40000, server["port"]!!.jsonPrimitive.content.toInt())
-        val user = server["users"]!!.jsonArray.first().jsonObject
-        assertEquals("u", user["user"]!!.jsonPrimitive.content)
-        assertEquals("p", user["pass"]!!.jsonPrimitive.content)
+        // flat: Xray-core 26.12.22 refuses the nested "servers"
+        assertEquals(
+            Json.parseToJsonElement(
+                """{"address":"127.0.0.1","port":40000,"user":"u","pass":"p"}"""
+            ),
+            proxy["settings"],
+        )
     }
 
     @Test
@@ -339,6 +340,61 @@ class XrayConfigBuilderTest {
                 params,
             )
         assertEquals("""{"outbounds":[{"port":40000,"user":"u","pass":"p"}]}""", out)
+    }
+
+    private fun buildCustom(custom: String): String =
+        XrayConfigBuilder.build(
+            RoutingSettings(useCustomConfig = true, customConfig = custom),
+            params,
+        )
+
+    private fun customSettings(custom: String): List<JsonObject?> =
+        Json.parseToJsonElement(buildCustom(custom)).jsonObject["outbounds"]!!.jsonArray.map {
+            it.jsonObject["settings"]?.jsonObject
+        }
+
+    @Test
+    fun `nested outbounds of a saved custom config are flattened`() {
+        val out =
+            customSettings(
+                """
+                {
+                  // saved by an older version
+                  "outbounds": [
+                    {"tag": "proxy", "protocol": "socks", "settings": {"servers": [
+                      {"address": "127.0.0.1", "port": {{SOCKS_PORT}},
+                       "users": [{"user": "{{SOCKS_USER}}", "pass": "{{SOCKS_PASS}}"}]}]}},
+                    {"protocol": "vless", "settings": {"vnext": [
+                      {"address": "a.example", "port": 443,
+                       "users": [{"id": "x", "encryption": "none"}]}]}},
+                    {"protocol": "trojan", "settings": {"servers": [
+                      {"address": "b.example", "port": 443, "password": "s"}]}},
+                    {"protocol": "freedom"}
+                  ],
+                  "dns": {"servers": ["1.1.1.1"]}
+                }
+                """
+            )
+        assertEquals(
+            listOf(
+                """{"address":"127.0.0.1","port":40000,"user":"u","pass":"p"}""",
+                """{"address":"a.example","port":443,"id":"x","encryption":"none"}""",
+                """{"address":"b.example","port":443,"password":"s"}""",
+            )
+                .map { Json.parseToJsonElement(it) } + null,
+            out,
+        )
+    }
+
+    @Test
+    fun `custom config without nested outbounds stays as written`() {
+        val flat =
+            """{ "outbounds": [ {"protocol":"socks","settings":{"address":"h","port":1}} ], "dns": {"servers":["1.1.1.1"]} } // mine"""
+        assertEquals(flat, buildCustom(flat))
+        assertEquals("not json", buildCustom("not json"))
+        val two =
+            """{"outbounds":[{"protocol":"socks","settings":{"servers":[{"address":"a"},{"address":"b"}]}}]}"""
+        assertEquals(two, buildCustom(two))
     }
 
     @Test

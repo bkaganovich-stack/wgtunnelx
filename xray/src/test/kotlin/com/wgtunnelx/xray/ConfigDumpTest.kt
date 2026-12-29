@@ -73,6 +73,30 @@ class ConfigDumpTest {
                     ),
             )
         File(dir, "all-fields.json").writeText(XrayConfigBuilder.build(everything, params))
+        // a custom config saved before the switch to flat outbounds
+        val saved =
+            """
+            {"inbounds": [{"tag": "tun", "protocol": "tun", "settings": {"name": "xray0"}}],
+             "outbounds": [
+              {"tag": "proxy", "protocol": "socks", "settings": {"servers": [
+                {"address": "127.0.0.1", "port": {{SOCKS_PORT}},
+                 "users": [{"user": "{{SOCKS_USER}}", "pass": "{{SOCKS_PASS}}"}]}]}},
+              {"tag": "http", "protocol": "http", "settings": {"servers": [
+                {"address": "192.0.2.1", "port": 8080, "users": [{"user": "u", "pass": "p"}]}]}},
+              {"tag": "ss", "protocol": "shadowsocks", "settings": {"servers": [
+                {"address": "192.0.2.1", "port": 8388, "method": "aes-256-gcm", "password": "p"}]}},
+              {"tag": "vmess", "protocol": "vmess", "settings": {"vnext": [
+                {"address": "192.0.2.1", "port": 443,
+                 "users": [{"id": "b831381d-6324-4d53-ad4f-8cda48b30811"}]}]}}
+             ]}
+            """
+        File(dir, "custom-nested.json")
+            .writeText(
+                XrayConfigBuilder.build(
+                    RoutingSettings(useCustomConfig = true, customConfig = saved),
+                    params,
+                ),
+            )
         val preset = RoutingPresets.RUSSIA_DIRECT
         val withApps =
             RoutingSettings(

@@ -5,8 +5,10 @@ import com.wgtunnelx.xray.model.DomainStrategy
 import com.wgtunnelx.xray.model.RouteTarget
 import com.wgtunnelx.xray.model.RoutingRule
 import com.wgtunnelx.xray.model.RoutingSettings
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
@@ -65,9 +67,16 @@ object XrayConfigBuilder {
         prettyPrintIndent = "  "
     }
 
+    /** Xray configs may carry comments. */
+    @OptIn(ExperimentalSerializationApi::class)
+    private val lenientJson = Json {
+        allowComments = true
+        allowTrailingComma = true
+    }
+
     fun build(settings: RoutingSettings, params: SessionParams): String {
         if (settings.useCustomConfig && settings.customConfig.isNotBlank()) {
-            return applyPlaceholders(settings.customConfig, params)
+            return flattenOutbounds(applyPlaceholders(settings.customConfig, params))
         }
         return json.encodeToString(JsonObject.serializer(), buildObject(settings, params))
     }
@@ -77,6 +86,34 @@ object XrayConfigBuilder {
             .replace(PLACEHOLDER_PORT, params.socksPort.toString())
             .replace(PLACEHOLDER_USER, params.socksUser)
             .replace(PLACEHOLDER_PASS, params.socksPass)
+
+    /**
+     * Xray-core 26.12.22 refuses proxy outbounds with their server nested in `servers` or `vnext`,
+     * and custom configs that started from an older generated one have it. Moves the server and its
+     * user up into `settings`; a config without such outbounds is returned as written.
+     */
+    internal fun flattenOutbounds(config: String): String {
+        val root =
+            runCatching { lenientJson.parseToJsonElement(config) }.getOrNull() as? JsonObject
+                ?: return config
+        val outbounds = root["outbounds"] as? JsonArray ?: return config
+        val flat = JsonArray(outbounds.map { flattenOutbound(it) })
+        if (flat == outbounds) return config
+        return json.encodeToString(JsonObject.serializer(), JsonObject(root + ("outbounds" to flat)))
+    }
+
+    private fun flattenOutbound(outbound: JsonElement): JsonElement {
+        val settings = (outbound as? JsonObject)?.get("settings") as? JsonObject ?: return outbound
+        val key = listOf("servers", "vnext").firstOrNull { it in settings } ?: return outbound
+        // Xray never accepted more than one server or user here
+        val server = (settings[key] as? JsonArray)?.singleOrNull() as? JsonObject ?: return outbound
+        val users = (server["users"] as? JsonArray).orEmpty()
+        if (users.size > 1) return outbound
+        val user = (users.firstOrNull() as? JsonObject).orEmpty()
+        return JsonObject(
+            outbound + ("settings" to JsonObject(settings - key + (server - "users") + user))
+        )
+    }
 
     fun buildObject(settings: RoutingSettings, params: SessionParams): JsonObject {
         val activeRules = settings.rules.filter { it.enabled && !it.isEmpty }
@@ -189,22 +226,10 @@ object XrayConfigBuilder {
         put("tag", TAG_PROXY)
         put("protocol", "socks")
         putJsonObject("settings") {
-            putJsonArray("servers") {
-                add(
-                    buildJsonObject {
-                        put("address", SessionParams.LOCALHOST)
-                        put("port", params.socksPort)
-                        putJsonArray("users") {
-                            add(
-                                buildJsonObject {
-                                    put("user", params.socksUser)
-                                    put("pass", params.socksPass)
-                                },
-                            )
-                        }
-                    },
-                )
-            }
+            put("address", SessionParams.LOCALHOST)
+            put("port", params.socksPort)
+            put("user", params.socksUser)
+            put("pass", params.socksPass)
         }
     }
 
