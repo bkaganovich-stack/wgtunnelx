@@ -2,6 +2,23 @@
 
 Changes in WG Tunnel X releases, newest first. A version is `<WG Tunnel version>-x.<fork revision>`; what changed in WG Tunnel itself is in [its releases](https://github.com/wgtunnel/android/releases). Downloads and signing details are on the [releases page](https://github.com/bkaganovich-stack/wgtunnelx/releases).
 
+## 5.15.0-x.1 — 2027-01-02
+
+WG Tunnel 5.15.0, Xray-core v26.12.22.
+
+- Based on [WG Tunnel 5.15.0](https://github.com/wgtunnel/android/releases/tag/5.15.0):
+  - the Lockdown mode is replaced by a kill switch that works in every mode; Lockdown users move to VPN mode with the kill switch on;
+  - auto-tunnel can fall back to other tunnels when a server is unreachable, and can leave another VPN app running instead of taking over;
+  - per-peer health and current speed;
+  - replace a tunnel's config or update its keys from a new config;
+  - separate theme mode, dark background and accent color;
+  - AdGuard integration for proxy tunnels;
+  - stronger backup encryption.
+- **Domain routing is off while the kill switch is on:** all traffic goes through the tunnel, and the routing screen says so. Turning the kill switch off brings routing back without restarting the tunnel by hand.
+- A tunnel with domain routing is shown as a VPN tunnel in the app, not as a proxy.
+- When you disconnect the VPN in the system settings or start another VPN app, auto-tunnel no longer brings a tunnel with domain routing back at once. It waits for a network change, like with other tunnels.
+- AndroidLibXrayLite v26.12.22 (was v26.12.11) with Xray-core v26.12.22 (was v26.11.9). Custom Xray configs with the older nested `servers`/`vnext` proxy outbounds are converted when the tunnel starts.
+
 ## 5.14.0-x.1 — 2026-12-16
 
 WG Tunnel 5.14.0, Xray-core v26.11.9.
