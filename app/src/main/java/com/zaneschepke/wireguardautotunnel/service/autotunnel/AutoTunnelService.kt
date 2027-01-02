@@ -8,7 +8,6 @@ import androidx.lifecycle.lifecycleScope
 import co.touchlab.kermit.Logger
 import com.wgtunnel.backend.Backend
 import com.wgtunnel.backend.autotunnel.AutoTunnelReconciler
-import com.wgtunnel.backend.model.BackendMode
 import com.wgtunnel.backend.state.BackendStatus
 import com.zaneschepke.networkmonitor.ActiveNetwork
 import com.zaneschepke.networkmonitor.StableNetworkEngine
@@ -328,7 +327,7 @@ class AutoTunnelService : LifecycleService() {
             }
             val running =
                 status.killSwitch.enabled ||
-                    status.activeTunnels.values.any { it.mode is BackendMode.Vpn }
+                    status.activeTunnels.isNotEmpty()
             val known = if (running) ours + vpnState.networks else ours
             val stillUp = known intersect vpnState.networks
             return VpnOwnership(stillUp, otherActive = (vpnState.networks - stillUp).isNotEmpty())

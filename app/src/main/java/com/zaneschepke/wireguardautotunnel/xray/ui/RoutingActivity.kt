@@ -29,7 +29,7 @@ class RoutingActivity : ComponentActivity() {
         setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             CompositionLocalProvider(LocalIsAndroidTV provides isTv) {
-                WireguardAutoTunnelTheme(theme = state.theme) {
+                WireguardAutoTunnelTheme(config = state.themeConfig) {
                     RoutingNavHost(viewModel = viewModel, onClose = ::finish)
                 }
             }

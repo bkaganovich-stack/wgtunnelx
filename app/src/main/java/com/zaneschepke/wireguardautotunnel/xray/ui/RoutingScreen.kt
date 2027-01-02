@@ -188,6 +188,16 @@ fun RoutingScreen(
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 }
+                if (
+                    settings.enabled && state.tunnelMode == TunnelMode.VPN && state.killSwitch
+                ) {
+                    Text(
+                        stringResource(R.string.x_off_with_kill_switch),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
                 StatusCard(state, onRestart = viewModel::restartTunnel)
                 ProblemList(state.problems, Modifier.padding(top = 8.dp))
             }

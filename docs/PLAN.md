@@ -2,7 +2,7 @@
 
 **English** · [Русский](PLAN.ru.md)
 
-This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of December 16, 2026 (release 5.14.0-x.1); based on WG Tunnel 5.14.0 and Xray-core 26.11.9 (AndroidLibXrayLite 26.12.11).
+This document covers what the fork does and why, how it's built, where its weak spots are and what comes next. State as of January 2, 2027 (release 5.15.0-x.1); based on WG Tunnel 5.15.0 and Xray-core 26.12.22 (AndroidLibXrayLite 26.12.22).
 
 ## 1. Goal and scope
 
@@ -14,7 +14,7 @@ This document covers what the fork does and why, how it's built, where its weak 
 2. The fork has to release a new version on its own right after each stable WG Tunnel release. That means changes to upstream files must be minimal and predictable, otherwise every merge would need a human.
 3. The name is WG Tunnel X, the repository is `wgtunnelx`, and the icon is a stylized X drawn in the style of the original W.
 
-**Out of scope for the first version:** Xray's own protocols (VLESS, Reality, etc.) as outbounds, balancers, and routing in the "Local proxy" and "Lockdown" modes.
+**Out of scope for the first version:** Xray's own protocols (VLESS, Reality, etc.) as outbounds, balancers, and routing in "Local proxy" mode or together with the kill switch (the "Lockdown" mode before WG Tunnel 5.15.0).
 
 ## 2. Chosen architecture
 
@@ -63,14 +63,15 @@ Key decisions:
 
 ### 2.4. Hook points in upstream
 
-Every change to WG Tunnel files is listed in `scripts/apply-hooks.py`. There are six of them, about 20 lines in total:
+Every change to WG Tunnel files is listed in `scripts/apply-hooks.py`. There are seven of them, about 20 lines in total:
 
 1. `app/build.gradle.kts` — `apply(from = "wgtunnelx.gradle")` at the end of the file;
 2. `settings.gradle.kts` — `include(":xray")`;
 3. `WireGuardAutoTunnel.kt` — `xrayModule` in the Koin module list, plus an early return from `onCreate`/`onTrimMemory` in the `:xray` process (Koin, the backend and AmneziaWG must not start there);
 4. `di/NetworkModule.kt` — update checks against the fork's repository;
 5. `SettingsScreen.kt` — the "Domain routing (Xray)" row;
-6. `logcatter/.../LogcatStreamReader.kt` — no `--pid` filter, so the log export includes entries from the `:xray` process and earlier processes (logd only hands an app its own entries anyway).
+6. `logcatter/.../LogcatStreamReader.kt` — no `--pid` filter, so the log export includes entries from the `:xray` process and earlier processes (logd only hands an app its own entries anyway);
+7. `service/autotunnel/AutoTunnelService.kt` — any active tunnel counts as the app's own VPN, not only one in the backend's VPN mode. Without it, on Android 8–10 auto-tunnel would take the fork's own VPN for another app's (since WG Tunnel 5.15.0).
 
 The hooks are idempotent. If a merge hits a conflict in one of these files, the upstream version is taken and the hooks are applied again by their anchors.
 
@@ -106,8 +107,8 @@ The mechanism was tested locally on synthetic releases: a changed and a new upst
 
 What was done and verified while building the fork:
 
-- unit tests for the `:xray` module (30 tests): rule order, DNS, fake DNS, per-app rules, strict split, custom config, validator, import/export, geo database reading;
-- **every preset and a config with every condition type pass `xray run -test` on Xray-core 26.11.9 with the real runetfreedom databases** — the same check CI runs before every release (`scripts/validate-xray-configs.sh`);
+- unit tests for the `:xray` module (33 tests): rule order, DNS, fake DNS, per-app rules, strict split, custom config, validator, import/export, geo database reading;
+- **every preset and a config with every condition type pass `xray run -test` on Xray-core 26.12.22 with the real runetfreedom databases** — the same check CI runs before every release (`scripts/validate-xray-configs.sh`);
 - preset categories were checked against the list of codes in the runetfreedom geosite/geoip files;
 - the `assembleStandaloneDebug` build and the signed `assembleStandaloneRelease` build with R8: gomobile classes are kept, the manifest contains the fork's service and Activity, applicationId is `com.wgtunnelx.android`, the authority is `wgtunnelx.provider` (no clash with the original), and there are no geo files in the APK.
 
@@ -136,12 +137,14 @@ Before `5.10.0-x.1` shipped, a debug build with a routed tunnel was checked on m
 
 `5.14.0-x.1` was installed over `5.13.0-x.1` from the published APK (checksum checked against `SHA256SUMS`): the app starts without errors, the routed tunnel and auto-tunnel came back on their own after the update, and the tunnel works. Multihop with apps bypassed by the entry tunnel hasn't been tried on the phone.
 
-So far only one device has been tested. Runs on other Android versions are still planned (section 6, stage 1).
+Before `5.15.0-x.1` shipped, a debug build was checked on an Android 14 emulator with a tunnel whose server doesn't exist, so the switching was checked but not traffic: turning the kill switch on moved a running routed tunnel to the plain VPN path behind it, turning it off brought routing back, and a tunnel started with the kill switch on started without routing. After a disconnect in the system VPN settings auto-tunnel left the tunnel off. The update over `5.14.0-x.1` and a tunnel with real traffic haven't been checked on the phone yet.
+
+So far only one phone has been tested. Runs on other Android versions are still planned (section 6, stage 1).
 
 ## 5. Known limitations
 
-1. Routing works in **VPN** mode. In "Local proxy" and "Lockdown" modes the tunnel starts the way it does upstream.
-2. On the tunnel card and in the notification, a routed tunnel shows up as a proxy with the internal address `127.0.0.1:port`. Fixing this needs changes to the upstream UI, so it's postponed.
+1. Routing works in **VPN** mode with the kill switch off. In "Local proxy" mode, or with the kill switch on, the tunnel starts the way it does upstream. The kill switch (WG Tunnel 5.15.0, instead of the "Lockdown" mode) holds the VPN interface itself and sends everything to the tunnel, so Xray can't own the VPN at the same time. `RoutingTunnelProvider` moves a running tunnel between the two when the switch is turned; the routing screen shows a note while routing is off.
+2. In the notification a routed tunnel shows up as a proxy. In the app it has been shown as a VPN tunnel since 5.15.0-x.1: `RoutingTunnelProvider` reports it that way, which also keeps the internal proxy away from the AdGuard integration.
 3. The tunnel's `AllowedIPs` limit what can go through `proxy`. Routing needs `0.0.0.0/0, ::/0`; private networks from `AllowedIPs` are automatically pinned to the tunnel ahead of the "local network direct" rule. Peer `DisallowedIPs` (WG Tunnel 5.10.0) go direct ahead of every rule, user rules included, since the tunnel drops them and WG Tunnel lets them bypass the VPN.
 4. Per-app rules need Android 10+ (`ConnectivityManager.getConnectionOwnerUid`). So does upstream strict split tunneling on a routed tunnel: since 5.9.1-x.2 the generated Xray config refuses TUN connections by UID (excluded apps, or apps outside the included list, plus owners that can't be identified), the way WG Tunnel's own TUN filter does. A custom Xray config is used as written, without it.
 5. APK size: the Xray core adds about 33 MB of native code per architecture.
@@ -170,6 +173,7 @@ Done:
 - `5.12.0-x.1` came out on December 7 (WG Tunnel 5.12.0: a home screen widget to toggle tunnels, the live config of a multihop entry tunnel, encrypted tunnel DNS on high-latency links, IPv6 on Wi-Fi and DNS fixes); the widget starts tunnels through the same path as the tiles, so routed tunnels keep their routing;
 - `5.13.0-x.1` came out on December 12 (WG Tunnel 5.13.0: auto-tunnel no longer starts and stops a tunnel in a loop on unusable Wi-Fi and gets a Wi-Fi stop delay, lower battery use with the screen off, confirmation before rotating keys, a fix for tunnels stuck starting with a DNS search domain, no more lost log lines); upstream moved from Timber to Kermit, and the fork's code logs through Kermit too, with the same tags. The auto-tunnel fix targets the loop seen on the December 6 drive, when a running VPN made home Wi-Fi look unusable; not yet checked on a drive;
 - `5.14.0-x.1` came out on December 16 (WG Tunnel 5.14.0: app lock with a fingerprint, face or screen lock, a choice whether tiles, the widget and shortcuts need unlocking, the Block option for transit DNS covers DoT and DoQ, auto-tunnel keeps a manual start or stop after a brief disconnect), with AndroidLibXrayLite 26.12.11 on the same Xray-core 26.11.9. Upstream now applies the multihop entry tunnel's bypassed apps to the exit, but only in VPN mode, and a routed tunnel runs the backend in proxy mode; `RoutingTunnelProvider` therefore does the same merge (`MultihopApps`) for the app list of its own VPN and for strict split tunneling. Covered by unit tests, not yet checked on a device;
+- `5.15.0-x.1` came out on January 2, 2027 (WG Tunnel 5.15.0: a kill switch for every mode instead of Lockdown, auto-tunnel fallback tunnels and an option to leave another VPN running, per-peer health and speed, replacing a tunnel's config, new theme options, AdGuard integration for proxy tunnels, stronger backup encryption), with Xray-core 26.12.22. The fork's code was adapted to the new backend (wgtunnel/core 2.2.2): routing gives way to the kill switch and comes back after it, a routed tunnel is reported as a VPN one, and a VPN revoke reaches auto-tunnel, so it doesn't take the VPN back. Custom Xray configs with nested proxy outbounds are converted to the flat form Xray-core 26.12.22 needs;
 - `CHANGELOG.md` with every fork release, filled in by the releases themselves since November 23 (section 3);
 - a manual pass on a Pixel 11 Pro XL with Android 17 (section 4).
 
@@ -178,13 +182,13 @@ Still to do:
 - measure battery and memory use with the runetfreedom database.
 
 **Stage 2 — usability (2–4 weeks).**
-- "Xray routing" status on the tunnel card and in the notification instead of "proxy".
+- "Xray routing" status on the tunnel card, and in the notification instead of "proxy".
 - Rule tester: enter a domain → see which rule matches (via Xray's `routing` API).
 - Rule profiles and a profile choice per tunnel.
 - Rules backed up together with the WG Tunnel backup.
 
 **Stage 3 — extensions.**
-- Routing on top of Lockdown mode.
+- Routing together with the kill switch.
 - Several tunnels as separate outbounds (for example, `geosite:youtube` → tunnel A, `geosite:openai` → tunnel B).
 - Additional Xray outbounds (VLESS/Reality) as separate rule targets.
 

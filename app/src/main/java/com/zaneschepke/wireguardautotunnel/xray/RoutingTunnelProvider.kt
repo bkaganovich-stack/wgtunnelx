@@ -9,6 +9,7 @@ import com.wgtunnel.backend.model.BackendMode
 import com.wgtunnel.backend.model.ProxyConfig
 import com.wgtunnel.backend.model.dns.TunnelDnsConfig
 import com.wgtunnel.backend.service.RuntimeManager
+import com.wgtunnel.backend.state.BackendStatus
 import com.wgtunnel.parser.Config
 import com.wgtunnel.parser.MultihopApps
 import com.wgtunnelx.xray.XrayRouting
@@ -22,10 +23,12 @@ import com.wgtunnelx.xray.engine.RoutingRequest
 import com.wgtunnelx.xray.model.RoutingSettings
 import com.zaneschepke.wireguardautotunnel.core.tunnel.AppProvider
 import com.zaneschepke.wireguardautotunnel.core.tunnel.TunnelProvider
+import com.zaneschepke.wireguardautotunnel.domain.model.LockdownSettings
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.security.SecureRandom
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -41,6 +44,11 @@ import com.wgtunnelx.xray.XLog
  * sniffs domains and sends each connection to the tunnel, direct or nowhere according to the rules.
  * Every other start is passed through unchanged, so with routing off the app behaves exactly like
  * upstream WG Tunnel.
+ *
+ * The kill switch (WG Tunnel 5.15) holds the VPN interface in the upstream service, and Android
+ * allows one VPN: an interface of ours would take the kill switch down without anyone noticing. So
+ * while it is on, tunnels run the upstream way, without routing, and a running tunnel is moved when
+ * the kill switch is turned on or off.
  */
 class RoutingTunnelProvider(
     private val delegate: TunnelProvider,
@@ -53,13 +61,40 @@ class RoutingTunnelProvider(
     private val mutex = Mutex()
     @Volatile private var routedTunnelId: Int? = null
 
+    /** What the last routed start runs with, set before the backend reports the tunnel. */
+    @Volatile private var session: RoutedSession? = null
+
+    /** The last start in VPN mode, routed or not, to move the tunnel when the kill switch changes. */
+    private var vpnStart: VpnStart? = null
+
+    // The backend's status reaches [delegate] with a delay, so the last applied value is kept here
+    private var killSwitchOn = false
+
+    /**
+     * A routed tunnel is a VPN tunnel for the app. Shown as the proxy it runs on, it would be
+     * offered to AdGuard and listed with the address of the internal proxy.
+     */
+    override val backendStatus: StateFlow<BackendStatus> =
+        MappedStateFlow(delegate.backendStatus) { it.showingRoutedAsVpn(session) }
+
     init {
         routing.engine.alwaysOnHandler = { RuntimeManager.alwaysOnCallback?.alwaysOnTriggered() }
         routing.engine.revokeHandler = { id ->
+            // like the upstream service: told before the tunnel stops, so that auto-tunnel doesn't
+            // take the VPN straight back from the app that got it
+            if (routing.engine.state.value is EngineState.Revoked) {
+                RuntimeManager.alwaysOnCallback?.onVpnRevoked()
+            }
             scope.launch {
-                XLog.tag(TAG)
-                    .w("Routing ended on its own (revoke or crash), stopping tunnel %s", id)
-                if (id != null) stopTunnel(id) else stopActiveTunnels()
+                mutex.withLock {
+                    // the tunnel may have been moved off routing or started again meanwhile
+                    if (routing.engine.isActive || (id != null && id != routedTunnelId)) {
+                        return@withLock
+                    }
+                    XLog.tag(TAG)
+                        .w("Routing ended on its own (revoke or crash), stopping tunnel %s", id)
+                    if (id != null) stopTunnelLocked(id) else stopActiveTunnelsLocked()
+                }
             }
         }
         // the backend can stop a tunnel on its own (errors, revoke of a kill switch, ...)
@@ -88,15 +123,85 @@ class RoutingTunnelProvider(
         outerConfig: Config?,
     ): Result<Unit> = mutex.withLock {
         val settings = routing.store.current
-        val routed = mode is BackendMode.Vpn && settings.appliesTo(tunnel.id)
+        val routed = isRouted(mode, settings, tunnel.id, killSwitchOn)
         XLog.tag(TAG)
-            .i("Starting tunnel %d (%s), routing=%s", tunnel.id, mode::class.simpleName, routed)
+            .i(
+                "Starting tunnel %d (%s), routing=%s, kill switch=%s",
+                tunnel.id,
+                mode::class.simpleName,
+                routed,
+                killSwitchOn,
+            )
+        vpnStart =
+            (mode as? BackendMode.Vpn)?.let {
+                VpnStart(tunnel, it, tunnelDnsConfig, outerConfig)
+            }
         if (mode !is BackendMode.Vpn || !routed) {
             stopRoutingLocked()
             return@withLock delegate.startTunnel(tunnel, mode, tunnelDnsConfig, outerConfig)
         }
         startRoutedLocked(tunnel, mode.config, settings, tunnelDnsConfig, outerConfig)
     }
+
+    override suspend fun applyKillSwitch(settings: LockdownSettings): Result<Unit> =
+        mutex.withLock {
+            val routed = routedTunnelId
+            val start = vpnStart?.takeIf {
+                it.tunnel.id in delegate.backendStatus.value.activeTunnels
+            }
+            // The kill switch's interface replaces ours before anything is stopped, so turning it
+            // on leaves no moment without protection
+            delegate.applyKillSwitch(settings).onSuccess {
+                killSwitchOn = settings.enabled
+                if (start == null) return@onSuccess
+                if (settings.enabled && routed == start.tunnel.id) {
+                    moveOffRoutingLocked(start)
+                } else if (
+                    routed == null &&
+                        isRouted(start.mode, routing.store.current, start.tunnel.id, killSwitchOn)
+                ) {
+                    moveToRoutingLocked(start)
+                }
+            }
+        }
+
+    override suspend fun disableKillSwitch(): Result<Unit> = mutex.withLock {
+        delegate.disableKillSwitch().onSuccess { killSwitchOn = false }
+    }
+
+    private suspend fun moveOffRoutingLocked(start: VpnStart) {
+        XLog.tag(TAG).i("Kill switch is on, tunnel %d goes on without routing", start.tunnel.id)
+        val tunnel = start.currentTunnel()
+        stopRoutingLocked()
+        delegate.stopTunnel(tunnel.id)
+        delegate
+            .startTunnel(tunnel, start.mode, start.tunnelDnsConfig, start.outerConfig)
+            .onFailure {
+                XLog.tag(TAG).e(it, "Tunnel %d did not start behind the kill switch", tunnel.id)
+            }
+    }
+
+    private suspend fun moveToRoutingLocked(start: VpnStart) {
+        XLog.tag(TAG).i("Kill switch is off, routing tunnel %d again", start.tunnel.id)
+        val tunnel = start.currentTunnel()
+        delegate.stopTunnel(tunnel.id)
+        startRoutedLocked(
+            tunnel,
+            start.mode.config,
+            routing.store.current,
+            start.tunnelDnsConfig,
+            start.outerConfig,
+        )
+            .onFailure {
+                // the tunnel was up without routing a moment ago, so leave it that way
+                XLog.tag(TAG).e(it, "Routing did not start, tunnel %d runs without it", tunnel.id)
+                delegate.startTunnel(tunnel, start.mode, start.tunnelDnsConfig, start.outerConfig)
+            }
+    }
+
+    /** The tunnel as it runs now: its settings can change while it is up. */
+    private fun VpnStart.currentTunnel(): Tunnel =
+        delegate.backendStatus.value.activeTunnels[tunnel.id]?.tunnel ?: tunnel
 
     private suspend fun startRoutedLocked(
         tunnel: Tunnel,
@@ -121,20 +226,18 @@ class RoutingTunnelProvider(
         val port = freeLocalPort()
         val user = "x" + randomToken(6)
         val pass = randomToken(24)
-        val proxyMode =
-            BackendMode.Proxy.Standard(
-                config = config,
-                proxyConfig =
-                    ProxyConfig(
-                        socks5 =
-                            ProxyConfig.Socks5(
-                                host = SessionParams.LOCALHOST,
-                                port = port,
-                                username = user,
-                                password = pass,
-                            ),
+        val proxyConfig =
+            ProxyConfig(
+                socks5 =
+                    ProxyConfig.Socks5(
+                        host = SessionParams.LOCALHOST,
+                        port = port,
+                        username = user,
+                        password = pass,
                     ),
             )
+        val proxyMode = BackendMode.Proxy(config = config, proxyConfig = proxyConfig)
+        session = RoutedSession(proxyConfig, appConfig)
         delegate.startTunnel(tunnel, proxyMode, tunnelDnsConfig, outerConfig).onFailure {
             return Result.failure(it)
         }
@@ -174,15 +277,23 @@ class RoutingTunnelProvider(
     }
 
     override suspend fun stopTunnel(tunnelId: Int): Result<Unit> = mutex.withLock {
-        XLog.tag(TAG).i("Stopping tunnel %d", tunnelId)
-        if (routedTunnelId == tunnelId) stopRoutingLocked()
-        delegate.stopTunnel(tunnelId)
+        stopTunnelLocked(tunnelId)
     }
 
     override suspend fun stopActiveTunnels(): Result<Unit> = mutex.withLock {
+        stopActiveTunnelsLocked()
+    }
+
+    private suspend fun stopTunnelLocked(tunnelId: Int): Result<Unit> {
+        XLog.tag(TAG).i("Stopping tunnel %d", tunnelId)
+        if (routedTunnelId == tunnelId) stopRoutingLocked()
+        return delegate.stopTunnel(tunnelId)
+    }
+
+    private suspend fun stopActiveTunnelsLocked(): Result<Unit> {
         XLog.tag(TAG).i("Stopping all tunnels")
         stopRoutingLocked()
-        delegate.stopActiveTunnels()
+        return delegate.stopActiveTunnels()
     }
 
     private suspend fun stopRoutingLocked() {

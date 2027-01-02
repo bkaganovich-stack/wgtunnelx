@@ -7,6 +7,7 @@
     <string name="x_routing_intro">Xray-core decides per connection where traffic goes: by domain (sniffed from TLS, HTTP and QUIC), geosite/geoip category, IP, port, protocol or app. Works in VPN mode; the tunnel runs in userspace and Xray owns the VPN interface.</string>
     <string name="x_enable_routing">Enable routing</string>
     <string name="x_requires_vpn_mode">Routing applies only in VPN mode. Current mode: %1$s</string>
+    <string name="x_off_with_kill_switch">Routing is off while the kill switch is on: all traffic goes through the tunnel</string>
     <string name="x_status">Status</string>
     <string name="x_status_stopped">Not running</string>
     <string name="x_status_starting">Starting…</string>

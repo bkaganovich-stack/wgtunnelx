@@ -6,6 +6,7 @@
     <string name="x_routing_intro">Xray-core для каждого соединения решает, куда отправить трафик: по домену (из TLS, HTTP и QUIC), категории geosite/geoip, IP, порту, протоколу или приложению. Работает в режиме VPN: туннель запускается в пространстве пользователя, а VPN-интерфейсом управляет Xray.</string>
     <string name="x_enable_routing">Включить маршрутизацию</string>
     <string name="x_requires_vpn_mode">Маршрутизация работает только в режиме VPN. Сейчас выбран режим: %1$s</string>
+    <string name="x_off_with_kill_switch">Пока включено экстренное отключение, маршрутизация не действует: весь трафик идёт через туннель</string>
     <string name="x_status">Состояние</string>
     <string name="x_status_stopped">Не запущена</string>
     <string name="x_status_starting">Запуск…</string>

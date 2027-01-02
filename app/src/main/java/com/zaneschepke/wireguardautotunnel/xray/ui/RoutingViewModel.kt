@@ -27,8 +27,9 @@ import com.zaneschepke.wireguardautotunnel.domain.model.InstalledPackage
 import com.zaneschepke.wireguardautotunnel.domain.repository.DisplaySettingsRepository
 import com.zaneschepke.wireguardautotunnel.domain.repository.GeneralSettingRepository
 import com.zaneschepke.wireguardautotunnel.domain.repository.InstalledPackageRepository
+import com.zaneschepke.wireguardautotunnel.domain.repository.LockdownSettingsRepository
 import com.zaneschepke.wireguardautotunnel.domain.repository.TunnelRepository
-import com.zaneschepke.wireguardautotunnel.ui.theme.Theme
+import com.zaneschepke.wireguardautotunnel.ui.theme.ThemeConfig
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -51,7 +52,8 @@ data class RoutingUiState(
     val traffic: Map<String, OutboundTraffic> = emptyMap(),
     val tunnels: List<TunnelItem> = emptyList(),
     val tunnelMode: TunnelMode = TunnelMode.VPN,
-    val theme: Theme = Theme.AUTOMATIC,
+    val killSwitch: Boolean = false,
+    val themeConfig: ThemeConfig = ThemeConfig(),
 ) {
     val problems: List<RuleProblem>
         get() = RuleValidator.validate(settings, geo.geoSite?.codes, geo.geoIp?.codes)
@@ -75,6 +77,7 @@ class RoutingViewModel(
     private val coordinator: TunnelCoordinator,
     settingsRepository: GeneralSettingRepository,
     displaySettingsRepository: DisplaySettingsRepository,
+    lockdownSettingsRepository: LockdownSettingsRepository,
 ) : AndroidViewModel(application) {
 
     private val store = routing.store
@@ -99,11 +102,13 @@ class RoutingViewModel(
                 },
                 settingsRepository.flow,
                 displaySettingsRepository.flow,
-            ) { state, tunnels, general, display ->
+                lockdownSettingsRepository.flow,
+            ) { state, tunnels, general, display, killSwitch ->
                 state.copy(
                     tunnels = tunnels,
                     tunnelMode = general.tunnelMode,
-                    theme = display.theme,
+                    killSwitch = killSwitch.enabled,
+                    themeConfig = display.themeConfig,
                 )
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RoutingUiState())

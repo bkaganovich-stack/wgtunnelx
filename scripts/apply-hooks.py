@@ -161,12 +161,28 @@ def hook_settings_screen(text):
     return text[:end] + f"\n{indent}XrayRoutingSettingsRow()" + text[end:]
 
 
+def hook_autotunnel_service(text):
+    # a routed tunnel is a proxy tunnel for the backend, but the VPN that is up is ours
+    # (Android 8-10 only: later versions tell who owns a VPN)
+    new = "status.activeTunnels.isNotEmpty()"
+    if new in text:
+        return text
+    old = "status.activeTunnels.values.any { it.mode is BackendMode.Vpn }"
+    if old not in text:
+        raise HookError("VpnOwnership check of our own VPN not found")
+    text = text.replace(old, new)
+    if "BackendMode." not in text:
+        text = text.replace("import com.wgtunnel.backend.model.BackendMode\n", "")
+    return text
+
+
 HOOKS = {
     "app/build.gradle.kts": hook_app_build,
     "settings.gradle.kts": hook_settings,
     f"{APP}/WireGuardAutoTunnel.kt": hook_application,
     f"{APP}/di/NetworkModule.kt": hook_network,
     f"{APP}/ui/screens/settings/SettingsScreen.kt": hook_settings_screen,
+    f"{APP}/service/autotunnel/AutoTunnelService.kt": hook_autotunnel_service,
     "logcatter/src/main/java/com/zaneschepke/logcatter/LogcatStreamReader.kt": hook_logcat,
 }
 
