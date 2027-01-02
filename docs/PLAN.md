@@ -137,7 +137,7 @@ Before `5.10.0-x.1` shipped, a debug build with a routed tunnel was checked on m
 
 `5.14.0-x.1` was installed over `5.13.0-x.1` from the published APK (checksum checked against `SHA256SUMS`): the app starts without errors, the routed tunnel and auto-tunnel came back on their own after the update, and the tunnel works. Multihop with apps bypassed by the entry tunnel hasn't been tried on the phone.
 
-Before `5.15.0-x.1` shipped, a debug build was checked on an Android 14 emulator with a tunnel whose server doesn't exist, so the switching was checked but not traffic: turning the kill switch on moved a running routed tunnel to the plain VPN path behind it, turning it off brought routing back, and a tunnel started with the kill switch on started without routing. After a disconnect in the system VPN settings auto-tunnel left the tunnel off. The update over `5.14.0-x.1` and a tunnel with real traffic haven't been checked on the phone yet.
+Before `5.15.0-x.1` shipped, a debug build was checked on an Android 14 emulator with a tunnel whose server doesn't exist, so the switching was checked but not traffic: turning the kill switch on moved a running routed tunnel to the plain VPN path behind it, turning it off brought routing back, and a tunnel started with the kill switch on started without routing. After a disconnect in the system VPN settings auto-tunnel left the tunnel off. The release build was then installed on the phone over `5.14.0-x.1` from the published APK (checksum checked against `SHA256SUMS`): the app starts without errors, and the tunnel works on mobile data. The kill switch hasn't been tried on the phone.
 
 So far only one phone has been tested. Runs on other Android versions are still planned (section 6, stage 1).
 
