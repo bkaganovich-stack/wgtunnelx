@@ -1,0 +1,1 @@
+Fejlett, nyílt forráskódú VPN kliens WireGuard és AmneziaWG szerverekhez.

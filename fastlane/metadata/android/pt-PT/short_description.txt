@@ -1,0 +1,1 @@
+Cliente VPN avançado e de código aberto para servidores WireGuard e AmneziaWG.

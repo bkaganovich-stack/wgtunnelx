@@ -1,13 +1,20 @@
-WG Tunnel adalah klien VPN WireGuard yang menyeimbangkan antara kesederhanaan dan ketangguhan, menjadikannya klien ideal bagi pengguna biasa maupun pengguna tingkat lanjut.
-Baik Anda hanya ingin mengotomatiskan kapan terhubung ke VPN atau Anda adalah pengguna tingkat lanjut dengan kebutuhan privasi yang kompleks, WG Tunnel siap membantu Anda.
+WG Tunnel adalah klien gratis dan sumber terbuka untuk WireGuard dan AmneziaWG. Aplikasi ini terhubung secara otomatis berdasarkan jaringan Anda, menjaga lalu lintas Anda tetap terlindungi, dan membantu Anda menembus pemblokiran VPN. Tanpa iklan, tanpa pelacak, dan tanpa perlu akun.
 
-- **Terowongan Otomatis:** Aktifkan terowongan secara otomatis berdasarkan SSID Wi-Fi, koneksi Ethernet, atau jaringan data seluler.
-- **Terowongan Terpisah:** Dukungan fleksibel untuk merutekan aplikasi atau lalu lintas tertentu melalui VPN.
-- **Mode Aplikasi:** Dukungan untuk berbagai mode terowongan, termasuk VPN standar, kernel, lockdown (kill switch kustom), dan mode proksi.
-- **Integrasi AmneziaWG:** Dukungan penuh untuk AmneziaWG, memberikan penghindaran sensor yang tangguh.
-- **Opsi Proksi:** Dukungan proksi HTTP dan SOCKS5 bawaan yang memungkinkan aplikasi pihak ketiga mengarahkan lalu lintasnya melalui terowongan.
-- **Kontrol Cepat:** Ubin Pengaturan Cepat dan pintasan layar beranda untuk tindakan pengalihan yang mudah.
-- **Dukungan Otomasi:** Otomasi berbasis intent untuk mengontrol terowongan dan terowongan otomatis.
-- **Penanganan DNS Dinamis:** Mendeteksi dan memperbarui perubahan DNS tanpa perlu memulai ulang terowongan.
-- **Alat Pemantauan:** Fitur pemantauan terowongan tingkat lanjut untuk memantau kinerja terowongan.
-- **Dukungan Android TV:** Dukungan Android TV untuk hampir semua fitur aplikasi.
+WG Tunnel tidak menyertakan server VPN apa pun. Impor konfigurasi dari penyedia VPN Anda atau server Anda sendiri untuk memulai. Baru mengenal WireGuard? Lihat wgtunnel.com/docs/getting-started
+
+Fitur
+
+• Terowongan otomatis: Aktifkan, nonaktifkan, atau ganti terowongan berdasarkan kondisi jaringan.
+• Kill switch: Blokir semua lalu lintas di luar terowongan, bahkan saat tidak ada terowongan yang berjalan.
+• Obfuskasi AmneziaWG: Tembus pemblokiran VPN dengan obfuskasi Amnezia yang bekerja di server AmneziaWG maupun WireGuard standar.
+• Multihop: Alirkan terowongan melalui terowongan lain, langsung di perangkat Anda.
+• DNS terenkripsi dan terpisah: Gunakan DoH atau DoT untuk DNS dan untuk mencari server Anda, pisahkan DNS berdasarkan domain, dan kendalikan permintaan DNS yang tersasar.
+• Koneksi andal: Lalu lintas terlindungi sejak terowongan dimulai. Terowongan pulih dari perubahan jaringan, perubahan alamat server, dan kegagalan IPv6 tanpa kehilangan perlindungan.
+• Terowongan terpisah: Pilih aplikasi mana yang menggunakan terowongan.
+• Proksi lokal: Gunakan terowongan sebagai proksi SOCKS5 atau HTTP lokal, untuk menjalankannya bersama VPN lain atau membagikannya ke perangkat lain.
+
+Juga dilengkapi widget, ubin Setelan Cepat, pintasan aplikasi, otomatisasi Tasker dan MacroDroid, kunci aplikasi, dukungan Android TV, dan banyak lagi.
+
+Lihat semua fitur di wgtunnel.com/docs/features
+
+WG Tunnel adalah proyek independen dan tidak berafiliasi dengan WireGuard atau Amnezia. "WireGuard" adalah merek dagang terdaftar milik Jason A. Donenfeld.

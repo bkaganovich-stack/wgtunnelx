@@ -1,1 +1,1 @@
-Ein WireGuard & AmneziaWG VPN-Client mit Auto-Tunnel, Sperre & Proxy.
+Moderner Open-Source-VPN-Client für deine WireGuard- und AmneziaWG-Server.

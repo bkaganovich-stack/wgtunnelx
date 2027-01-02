@@ -1,17 +1,20 @@
-WG Tunnel is a WireGuard VPN client that strikes the balance between simplicity and robustness, making it the ideal client for casual and power users alike.
-Whether you simply want to automate when you're connected to your VPN or you're a power user with advanced privacy use cases, WG Tunnel has you covered.
+WG Tunnel, WireGuard ve AmneziaWG için ücretsiz ve açık kaynaklı bir istemcidir. Ağınıza göre otomatik olarak bağlanır, trafiğinizi korur ve VPN engellemelerini aşmanıza yardımcı olur. Reklam yok, izleyici yok, hesap gerekmez.
+
+WG Tunnel herhangi bir VPN sunucusu içermez. Başlamak için VPN sağlayıcınızdan veya kendi sunucunuzdan bir yapılandırma içe aktarın. WireGuard’da yeni misiniz? wgtunnel.com/docs/getting-started adresine göz atın
 
 Özellikler
 
-- **Auto-Tunneling:** Automatically activate tunnels based on your device's active network details.
-- **Deferred Endpoint Bootstrapping:** Safely resolves endpoints and updates peers after the tunnel is up for better reliability and leak protection on startup.
-- **Handshake Monitoring:** Real-time handshake monitoring for instant tunnel health feedback.
-- **AmneziaWG Support:** Full support for AmneziaWG 2.0, providing robust censorship protection.
-- **Split Tunneling:** Flexible support for routing specific apps or traffic through the VPN.
-- **Local Proxy Mode:** Expose WireGuard tunnels over a local SOCKS5 or HTTP proxy to browsers or firewall apps (like AdGuard).
-- **Lockdown Mode:** Advanced in-app kill switch that blocks all traffic while the tunnel is down.
-- **Quick Controls:** Quick Settings tile and home screen shortcuts for easy toggling.
-- **Remote Control Support:** Intent-based automation for controlling tunnels and auto-tunneling from automation apps (like Tasker).
-- **Dynamic DNS Handling:** Automatically detect and update endpoints on server IP changes without requiring a restart.
-- **IPv6 Endpoints:** Automatically upgrade to IPv6 endpoints or fall back to IPv4 based on network conditions without requiring a restart.
-- **Android TV Support:** Full support for nearly all features on Android TV.
+• Otomatik tünel: Ağ koşullarına göre tünelleri açın, kapatın veya aralarında geçiş yapın.
+• Kill switch: Hiçbir tünel çalışmıyorken bile tünel dışındaki tüm trafiği engelleyin.
+• AmneziaWG gizleme: AmneziaWG ve standart WireGuard sunucularında çalışan Amnezia gizlemesiyle VPN engellemelerini aşın.
+• Çoklu atlama: Bir tüneli doğrudan cihazınızda başka bir tünelin içinden geçirin.
+• Şifreli ve bölünmüş DNS: DNS ve sunucu adresi çözümleme için DoH veya DoT kullanın, DNS’i alan adına göre bölün ve başıboş DNS isteklerini kontrol altına alın.
+• Güvenilir bağlantılar: Trafiğiniz tünel başladığı andan itibaren korunur. Tüneller; ağ değişikliklerinden, sunucu adresi değişikliklerinden ve IPv6 hatalarından korumayı bırakmadan kurtulur.
+• Bölünmüş tünelleme: Hangi uygulamaların tüneli kullanacağını seçin.
+• Yerel proxy: Bir tüneli başka bir VPN ile birlikte çalıştırmak veya diğer cihazlarla paylaşmak için yerel SOCKS5 ya da HTTP proxy olarak kullanın.
+
+Ayrıca widget, Hızlı Ayarlar kutucukları, uygulama kısayolları, Tasker ve MacroDroid otomasyonu, uygulama kilidi, Android TV desteği ve çok daha fazlasını içerir.
+
+Tüm özellikleri wgtunnel.com/docs/features adresinde görün
+
+WG Tunnel bağımsız bir projedir ve WireGuard veya Amnezia ile bağlantılı değildir. “WireGuard”, Jason A. Donenfeld’in tescilli ticari markasıdır.

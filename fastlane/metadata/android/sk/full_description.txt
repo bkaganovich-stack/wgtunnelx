@@ -1,14 +1,20 @@
-Features
+WG Tunnel je bezplatný klient s otvoreným zdrojovým kódom pre WireGuard a AmneziaWG. Automaticky sa pripája podľa vašej siete, chráni vašu prevádzku a pomáha obísť blokovanie VPN. Bez reklám, bez sledovačov a bez potreby účtu.
 
-- Add tunnels via .conf file, zip, manual entry, or QR code
-- Auto connect to VPN based on Wi-Fi SSID, ethernet, or mobile data
-- Split tunneling by application with search
-- WireGuard support for kernel and userspace modes
-- Amnezia support for userspace mode for DPI/censorship protection
-- Always-On VPN support
-- Export Amnezia and WireGuard tunnels to zip
-- Quick tile support for VPN toggling
-- Static shortcuts support for primary tunnel for automation integration
-- Intent automation support for all tunnels
-- Automatic service restart after reboot
-- Battery preservation measures
+WG Tunnel neobsahuje žiadne VPN servery. Na začiatok importujte konfiguráciu od svojho poskytovateľa VPN alebo z vlastného servera. S WireGuard začínate? Pozrite si wgtunnel.com/docs/getting-started
+
+Funkcie
+
+• Auto-tunnel: Zapínajte, vypínajte alebo prepínajte tunely podľa stavu siete.
+• Kill switch: Blokuje všetku prevádzku mimo tunela, aj keď žiadny tunel nebeží.
+• Maskovanie AmneziaWG: Obíďte blokovanie VPN vďaka maskovaniu Amnezia, ktoré funguje so servermi AmneziaWG aj so štandardnými servermi WireGuard.
+• Multihop: Pošlite tunel cez iný tunel priamo vo svojom zariadení.
+• Šifrované a rozdelené DNS: Používajte DoH alebo DoT pre DNS aj na vyhľadanie vášho servera, rozdeľte DNS podľa domény a ovládajte zatúlané DNS požiadavky.
+• Spoľahlivé pripojenie: Prevádzka je chránená od chvíle spustenia tunela. Tunely sa zotavia po zmenách siete, zmenách adresy servera aj výpadkoch IPv6 bez straty ochrany.
+• Rozdelené tunelovanie: Vyberte, ktoré aplikácie používajú tunel.
+• Lokálna proxy: Použite tunel ako lokálnu SOCKS5 alebo HTTP proxy, aby fungoval popri inej VPN alebo ho zdieľajte s inými zariadeniami.
+
+Obsahuje aj miniaplikáciu, dlaždice Rýchlych nastavení, skratky aplikácie, automatizáciu cez Tasker a MacroDroid, zámok aplikácie, podporu Android TV a ďalšie.
+
+Všetky funkcie nájdete na wgtunnel.com/docs/features
+
+WG Tunnel je nezávislý projekt a nie je prepojený s WireGuard ani Amnezia. „WireGuard“ je registrovaná ochranná známka Jasona A. Donenfelda.

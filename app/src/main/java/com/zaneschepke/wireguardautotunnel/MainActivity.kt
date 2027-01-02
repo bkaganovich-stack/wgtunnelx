@@ -47,7 +47,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -59,11 +58,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -95,6 +95,7 @@ import com.zaneschepke.wireguardautotunnel.core.orchestration.FileExportCoordina
 import com.zaneschepke.wireguardautotunnel.data.backup.BackupWriteResult
 import com.zaneschepke.wireguardautotunnel.data.backup.DatabaseBackup
 import com.zaneschepke.wireguardautotunnel.data.backup.RestoreResult
+import com.zaneschepke.wireguardautotunnel.di.Scope
 import com.zaneschepke.wireguardautotunnel.domain.enums.AppLockMethod
 import com.zaneschepke.wireguardautotunnel.domain.enums.StrictSplitNotice
 import com.zaneschepke.wireguardautotunnel.domain.enums.TunnelMode
@@ -125,8 +126,8 @@ import com.zaneschepke.wireguardautotunnel.ui.navigation.functions.rememberNavCo
 import com.zaneschepke.wireguardautotunnel.ui.screens.autotunnel.AutoTunnelScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.autotunnel.detection.WifiDetectionMethodScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.autotunnel.disclosure.LocationDisclosureScreen
-import com.zaneschepke.wireguardautotunnel.ui.screens.autotunnel.preferred.PreferredTunnelScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.autotunnel.wifi.WifiSettingsScreen
+import com.zaneschepke.wireguardautotunnel.ui.screens.autotunnel.wifi.rules.WifiRulesScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.pin.LocalAppLocked
 import com.zaneschepke.wireguardautotunnel.ui.screens.pin.PinLockOverlay
 import com.zaneschepke.wireguardautotunnel.ui.screens.pin.PinLockScreen
@@ -150,10 +151,11 @@ import com.zaneschepke.wireguardautotunnel.ui.screens.support.donate.DonateScree
 import com.zaneschepke.wireguardautotunnel.ui.screens.support.donate.crypto.AddressesScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.support.license.LicenseScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.TunnelsScreen
+import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.picker.TunnelPickerScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.settings.TunnelSettingsScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.settings.config.ConfigScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.settings.config.edit.ConfigEditScreen
-import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.settings.entry.EntryTunnelScreen
+import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.settings.failover.FailoverScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.settings.ipv6.IPv6Screen
 import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.splittunnel.SplitTunnelScreen
 import com.zaneschepke.wireguardautotunnel.ui.theme.AlertRed
@@ -162,6 +164,7 @@ import com.zaneschepke.wireguardautotunnel.ui.theme.OffWhite
 import com.zaneschepke.wireguardautotunnel.ui.theme.SilverTree
 import com.zaneschepke.wireguardautotunnel.ui.theme.Straw
 import com.zaneschepke.wireguardautotunnel.ui.theme.WireguardAutoTunnelTheme
+import com.zaneschepke.wireguardautotunnel.ui.theme.splashTheme
 import com.zaneschepke.wireguardautotunnel.util.FileUtils
 import com.zaneschepke.wireguardautotunnel.util.StringValue
 import com.zaneschepke.wireguardautotunnel.util.extensions.installApk
@@ -175,6 +178,8 @@ import com.zaneschepke.wireguardautotunnel.viewmodel.SplitTunnelViewModel
 import com.zaneschepke.wireguardautotunnel.viewmodel.TunnelViewModel
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -186,6 +191,7 @@ import org.koin.android.ext.android.inject
 import org.koin.androidx.compose.koinViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
+import org.koin.core.qualifier.named
 import org.orbitmvi.orbit.compose.collectAsState
 
 private val log = Logger.withTag("MainActivity")
@@ -199,31 +205,48 @@ class MainActivity : AppCompatActivity() {
     private val appLockManager: AppLockManager by inject()
 
     val viewModel by viewModel<SharedAppViewModel>()
-    private var pendingBackupPassword: String? = null
+    private val applicationScope: CoroutineScope by inject(named(Scope.APPLICATION))
 
     private val createBackupLauncher =
         registerForActivityResult(
             ActivityResultContracts.CreateDocument(FileUtils.ZIP_FILE_MIME_TYPE),
         ) { uri ->
-            val password = pendingBackupPassword
-            pendingBackupPassword = null
-            if (uri == null) {
+            val pending = takePendingBackup()
+            if (uri == null) return@registerForActivityResult
+            // Lost when the process died while the picker was open. Writing without it could
+            // save an unencrypted backup the user asked to encrypt.
+            if (pending == null) {
                 lifecycleScope.launch { showBackupResult(BackupWriteResult.Failed) }
                 return@registerForActivityResult
             }
-            lifecycleScope.launch { showBackupResult(databaseBackup.backupTo(uri, password)) }
+            runBackup(uri, pending.password)
         }
 
     private val openBackupLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            val password = pendingBackupPassword
-            pendingBackupPassword = null
-            if (uri == null) {
+            val pending = takePendingBackup()
+            if (uri == null) return@registerForActivityResult
+            if (pending == null) {
                 lifecycleScope.launch { showRestoreResult(RestoreResult.Failed) }
                 return@registerForActivityResult
             }
-            lifecycleScope.launch { finishRestore(databaseBackup.restore(uri, password)) }
+            restoreFromUri(uri, pending.password)
         }
+
+    private fun runBackup(uri: Uri?, password: String?) {
+        lifecycleScope.launch {
+            showProgress(R.string.backup_in_progress)
+            // In the application scope, so leaving the screen can't cut the backup short
+            val result = applicationScope.async { databaseBackup.backupTo(uri, password) }.await()
+            showBackupResult(result)
+        }
+    }
+
+    private suspend fun showProgress(message: Int) {
+        viewModel.postSideEffect(
+            GlobalSideEffect.Snackbar(StringValue.StringResource(message), ToastType.Info),
+        )
+    }
 
     private val snackbarChannel = Channel<GlobalSideEffect.Snackbar>(Channel.UNLIMITED)
     private val supportDeepLinkChannel = Channel<Boolean>(Channel.BUFFERED)
@@ -231,6 +254,11 @@ class MainActivity : AppCompatActivity() {
     private val pendingConfigImport = MutableStateFlow<Uri?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Before super.onCreate, as it swaps the splash theme for the app theme
+        installSplashScreen().apply {
+            setKeepOnScreenCondition { !viewModel.container.stateFlow.value.isAppLoaded }
+        }
+
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
@@ -243,14 +271,18 @@ class MainActivity : AppCompatActivity() {
         handleConfigFileIntent(intent)
         handleWgDeepLinkIntent(intent)
 
-        installSplashScreen().apply {
-            setKeepOnScreenCondition { !viewModel.container.stateFlow.value.isAppLoaded }
-        }
-
         setContent {
             val context = LocalContext.current
+            val resources = LocalResources.current
             val isTv = isRunningOnTv()
             val uiState by viewModel.collectAsState()
+
+            // Android 13+ shows this splash on the next launch, so it matches the theme settings
+            LaunchedEffect(uiState.isAppLoaded, uiState.display.themeConfig) {
+                if (uiState.isAppLoaded && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    splashScreen.setSplashScreenTheme(uiState.display.themeConfig.splashTheme())
+                }
+            }
 
             LaunchedEffect(uiState.isAppLoaded) {
                 if (uiState.isAppLoaded) {
@@ -270,6 +302,7 @@ class MainActivity : AppCompatActivity() {
             var requestingTunnelMode by remember {
                 mutableStateOf<Pair<TunnelMode?, TunnelConfig?>>(Pair(null, null))
             }
+            var requestingKillSwitch by remember { mutableStateOf(false) }
             var pendingNotificationAction by remember {
                 mutableStateOf<NotificationPendingAction?>(null)
             }
@@ -316,7 +349,7 @@ class MainActivity : AppCompatActivity() {
                         } else {
                             toaster.show(
                                 message =
-                                    context.getString(R.string.local_network_permission_denied),
+                                    resources.getString(R.string.local_network_permission_denied),
                                 type = ToastType.Warning,
                                 duration = 6000.milliseconds,
                             )
@@ -353,7 +386,6 @@ class MainActivity : AppCompatActivity() {
             val navController =
                 rememberNavController(
                     backStack,
-                    uiState.isLocationDisclosureShown,
                     onChange = { previousKey -> previousRoute = previousKey as? Route },
                     onExitApp = { finish() },
                 )
@@ -369,13 +401,14 @@ class MainActivity : AppCompatActivity() {
                             vpnPermissionDenied = false
                             showVpnPermissionDialog = false
                             val [appMode, config] = requestingTunnelMode
-                            when (appMode) {
-                                TunnelMode.VPN -> if (config != null) viewModel.startTunnel(config)
-                                TunnelMode.LOCK_DOWN -> viewModel.setAppMode(TunnelMode.LOCK_DOWN)
-                                else -> Unit
+                            when {
+                                requestingKillSwitch -> viewModel.setKillSwitchEnabled(true)
+                                appMode == TunnelMode.VPN && config != null ->
+                                    viewModel.startTunnel(config)
                             }
                         }
                         requestingTunnelMode = Pair(null, null)
+                        requestingKillSwitch = false
                     },
                 )
 
@@ -426,6 +459,7 @@ class MainActivity : AppCompatActivity() {
                         is GlobalSideEffect.RequestVpnPermission -> {
                             requestingTunnelMode =
                                 Pair(sideEffect.requestingMode, sideEffect.config)
+                            requestingKillSwitch = sideEffect.enableKillSwitch
                             vpnActivity.launch(VpnService.prepare(this@MainActivity))
                         }
                         is GlobalSideEffect.RequestNotificationPermission -> {
@@ -515,7 +549,10 @@ class MainActivity : AppCompatActivity() {
                 LocalNavController provides navController,
                 LocalAppLocked provides showLockOverlay,
             ) {
-                WireguardAutoTunnelTheme(theme = uiState.theme) {
+                WireguardAutoTunnelTheme(
+                    config = uiState.display.themeConfig,
+                    drawWindowBackground = true,
+                ) {
                     VpnDeniedDialog(
                         showVpnPermissionDialog,
                         onDismiss = {
@@ -530,7 +567,9 @@ class MainActivity : AppCompatActivity() {
                                 showLocalNetworkRationale = false
                                 toaster.show(
                                     message =
-                                        context.getString(R.string.local_network_permission_denied),
+                                        resources.getString(
+                                            R.string.local_network_permission_denied,
+                                        ),
                                     type = ToastType.Warning,
                                     duration = 6000.milliseconds,
                                 )
@@ -601,16 +640,16 @@ class MainActivity : AppCompatActivity() {
                             viewModel.setShouldShowDonationSnackbar(false)
                             toaster.show(
                                 message =
-                                    context.getString(R.string.donation_prompt_prefix) +
+                                    resources.getString(R.string.donation_prompt_prefix) +
                                         " " +
-                                        context.getString(R.string.donation_prompt_link) +
+                                        resources.getString(R.string.donation_prompt_link) +
                                         " " +
-                                        context.getString(R.string.donation_prompt_suffix),
+                                        resources.getString(R.string.donation_prompt_suffix),
                                 type = ToastType.Normal,
                                 duration = 30_000L.milliseconds,
                                 action =
                                     TextToastAction(
-                                        text = context.getString(R.string.donate_title),
+                                        text = resources.getString(R.string.donate_title),
                                         onClick = { toastId ->
                                             toaster.dismiss(toastId)
                                             navController.push(Route.Donate)
@@ -624,7 +663,7 @@ class MainActivity : AppCompatActivity() {
                         if (!uiState.isDesktopPromptShown) {
                             viewModel.setDesktopPromptShown(true)
                             toaster.show(
-                                message = context.getString(R.string.desktop_prompt_message),
+                                message = resources.getString(R.string.desktop_prompt_message),
                                 icon = Icons.Outlined.Celebration,
                                 type = ToastType.Normal,
                                 duration = 10_000L.milliseconds,
@@ -683,7 +722,7 @@ class MainActivity : AppCompatActivity() {
                                 )
 
                             Box(modifier = Modifier.fillMaxSize()) {
-                                if (uiState.tunnelMode == TunnelMode.LOCK_DOWN) {
+                                if (uiState.killSwitchEnabled) {
                                     AppAlertBanner(
                                         stringResource(R.string.locked_down)
                                             .uppercase(LocalLocale.current.platformLocale),
@@ -769,14 +808,14 @@ class MainActivity : AppCompatActivity() {
                                                             )
                                                         TunnelSettingsScreen(viewModel)
                                                     }
-                                                    entry<Route.Config> { key ->
+                                                    entry<Route.Config> { (val id, val live) ->
                                                         val viewModel: TunnelViewModel =
                                                             koinViewModel(
                                                                 parameters = {
-                                                                    parametersOf(key.id)
+                                                                    parametersOf(id)
                                                                 },
                                                             )
-                                                        ConfigScreen(viewModel, key.live)
+                                                        ConfigScreen(viewModel, live)
                                                     }
                                                     entry<Route.SplitTunnel> { key ->
                                                         val viewModel: SplitTunnelViewModel =
@@ -835,14 +874,18 @@ class MainActivity : AppCompatActivity() {
                                                             )
                                                         IPv6Screen(viewModel)
                                                     }
-                                                    entry<Route.EntryTunnel> { key ->
+                                                    entry<Route.TunnelPicker> { (val kind, val id)
+                                                        ->
+                                                        TunnelPickerScreen(kind, id)
+                                                    }
+                                                    entry<Route.Failover> { key ->
                                                         val viewModel: TunnelViewModel =
                                                             koinViewModel(
                                                                 parameters = {
                                                                     parametersOf(key.id)
                                                                 },
                                                             )
-                                                        EntryTunnelScreen(viewModel)
+                                                        FailoverScreen(viewModel)
                                                     }
                                                     entry<Route.LockdownSettings> {
                                                         LockdownSettingsScreen()
@@ -864,8 +907,8 @@ class MainActivity : AppCompatActivity() {
                                                     entry<Route.License> { LicenseScreen() }
                                                     entry<Route.Donate> { DonateScreen() }
                                                     entry<Route.Addresses> { AddressesScreen() }
-                                                    entry<Route.PreferredTunnel> { key ->
-                                                        PreferredTunnelScreen(key.tunnelNetwork)
+                                                    entry<Route.WifiRules> { key ->
+                                                        WifiRulesScreen(key.id)
                                                     }
                                                     entry<Route.TunnelGlobals> { AdvancedScreen() }
                                                     entry<Route.Advanced> { AdvancedScreen() }
@@ -891,18 +934,7 @@ class MainActivity : AppCompatActivity() {
                                         offset = IntOffset(0, -220),
                                         richColors = true,
                                         background = {
-                                            Brush.linearGradient(
-                                                listOf(
-                                                    MaterialTheme.colorScheme
-                                                        .surfaceColorAtElevation(
-                                                            2.dp,
-                                                        ),
-                                                    MaterialTheme.colorScheme
-                                                        .surfaceColorAtElevation(
-                                                            2.dp,
-                                                        ),
-                                                ),
-                                            )
+                                            SolidColor(MaterialTheme.colorScheme.surface)
                                         },
                                         elevation = 1.dp,
                                         shadowAmbientColor =
@@ -911,8 +943,8 @@ class MainActivity : AppCompatActivity() {
                                             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
                                         border = {
                                             BorderStroke(
-                                                0.dp,
-                                                androidx.compose.ui.graphics.Color.Transparent,
+                                                1.dp,
+                                                MaterialTheme.colorScheme.outlineVariant,
                                             )
                                         },
                                         actionSlot = { toast ->
@@ -1040,18 +1072,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun beginBackup(password: String?) {
-        pendingBackupPassword = password
         if (isRunningOnTv()) {
-            lifecycleScope.launch {
-                showBackupResult(databaseBackup.backupTo(uri = null, password))
-            }
+            runBackup(uri = null, password)
         } else {
+            pendingBackup = PendingBackup(password)
             createBackupLauncher.launch(databaseBackup.newBackupFileName())
         }
     }
 
     fun beginRestore(password: String?) {
-        pendingBackupPassword = password
+        pendingBackup = PendingBackup(password)
         openBackupLauncher.launch(
             arrayOf(
                 FileUtils.ZIP_FILE_MIME_TYPE,
@@ -1063,7 +1093,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun restoreFromUri(uri: Uri, password: String?) {
-        lifecycleScope.launch { finishRestore(databaseBackup.restore(uri, password)) }
+        lifecycleScope.launch {
+            showProgress(R.string.restore_in_progress)
+            val result = applicationScope.async { databaseBackup.restore(uri, password) }.await()
+            finishRestore(result)
+        }
     }
 
     private suspend fun finishRestore(result: RestoreResult) {
@@ -1096,6 +1130,8 @@ class MainActivity : AppCompatActivity() {
                 RestoreResult.WrongPassword -> R.string.restore_failed_wrong_password
                 RestoreResult.InvalidFile -> R.string.restore_failed_invalid_file
                 RestoreResult.NewerVersion -> R.string.restore_failed_newer_version
+                RestoreResult.WrongPlatform -> R.string.restore_failed_wrong_platform
+                RestoreResult.PasswordRequired -> R.string.restore_failed_password_required
                 RestoreResult.Failed,
                 RestoreResult.Success -> R.string.restore_failed
             }
@@ -1164,3 +1200,10 @@ private fun Modifier.lockedContent(locked: Boolean): Modifier =
     this.then(if (locked) Modifier.clearAndSetSemantics {} else Modifier)
         .focusProperties { onEnter = { if (locked) cancelFocusChange() } }
         .focusGroup()
+
+/** The backup password while the file picker is open. Outlives the activity, not the process. */
+private class PendingBackup(val password: String?)
+
+private var pendingBackup: PendingBackup? = null
+
+private fun takePendingBackup(): PendingBackup? = pendingBackup.also { pendingBackup = null }

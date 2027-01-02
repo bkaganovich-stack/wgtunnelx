@@ -7,6 +7,8 @@ sealed class LocalSideEffect {
 
     data object CopyToClipboard : LocalSideEffect()
 
+    data object PasteFromClipboard : LocalSideEffect()
+
     sealed class Sheet : LocalSideEffect() {
 
         data object ImportTunnels : Sheet()
@@ -18,6 +20,10 @@ sealed class LocalSideEffect {
         data object ReorderActions : Sheet()
 
         data object LoggerActions : Sheet()
+
+        data object UpdateKeys : Sheet()
+
+        data object ReplaceConfig : Sheet()
     }
 
     data object LaunchExportPicker : LocalSideEffect()

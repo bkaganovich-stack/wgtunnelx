@@ -1,1 +1,1 @@
-자동 터널링, 락다운, 프록시 기능을 갖춘 WireGuard 및 AmneziaWG VPN 클라이언트.
+WireGuard 및 AmneziaWG 서버를 위한 고급 오픈 소스 VPN 클라이언트.

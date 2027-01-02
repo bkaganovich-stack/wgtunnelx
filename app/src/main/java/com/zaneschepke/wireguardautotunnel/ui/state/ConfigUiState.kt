@@ -1,6 +1,6 @@
 package com.zaneschepke.wireguardautotunnel.ui.state
 
-import com.zaneschepke.wireguardautotunnel.data.entity.TunnelConfig as Entity
+import com.wgtunnel.parser.Config
 import com.zaneschepke.wireguardautotunnel.domain.model.TunnelConfig
 
 data class ConfigUiState(
@@ -22,25 +22,12 @@ data class ConfigUiState(
     // ui
     val ui: ConfigEditUiState = ConfigEditUiState(),
 ) {
-    val isGlobalConfig: Boolean
-        get() = tunnel?.name == Entity.GLOBAL_CONFIG_NAME
 
     val isAmneziaCompatibilitySet: Boolean
         get() = draft.config.`interface`.isAmneziaCompatibilityModeSet()
 
     val isTunnelNameTaken: Boolean
-        get() = tunnels.any { it.id != tunnel?.id && it.name == draft.tunnelName }
-
-    val isDirty: Boolean
-        get() {
-            val original = tunnel ?: return false
-
-            return draft !=
-                ConfigDraft(
-                    tunnelName = original.name,
-                    config = EditableConfig.from(original.getConfig()),
-                )
-        }
+        get() = tunnels.any { (val id, val name) -> id != tunnel?.id && name == draft.tunnelName }
 }
 
 data class ConfigEditUiState(
@@ -49,8 +36,13 @@ data class ConfigEditUiState(
     val showAmneziaValues: Boolean = false,
     val isInterfaceDropdownExpanded: Boolean = false,
     val isPeerDropdownExpanded: Boolean = false,
-    val selectedCopySourceTunnelId: Int? = null,
+    val pendingKeyUpdate: Config? = null,
 )
+
+enum class ConfigUpdateMode {
+    Keys,
+    Replace,
+}
 
 data class GlobalSettingsState(val dnsEnabled: Boolean = false, val amneziaEnabled: Boolean = false)
 

@@ -1,1 +1,1 @@
-WireGuard & AmneziaWG VPN bezeroa: tunel-automatikoa, blokeoa eta proxya.
+VPN bezero aurreratu eta irekia zure WireGuard eta AmneziaWG zerbitzarietarako.

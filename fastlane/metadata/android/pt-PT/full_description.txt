@@ -1,0 +1,20 @@
+O WG Tunnel é um cliente gratuito e de código aberto para WireGuard e AmneziaWG. Liga-se automaticamente consoante a sua rede, mantém o seu tráfego protegido e ajuda a contornar bloqueios de VPN. Sem anúncios, sem rastreadores e sem necessidade de conta.
+
+O WG Tunnel não inclui servidores VPN. Para começar, importe uma configuração do seu fornecedor de VPN ou do seu próprio servidor. Novo no WireGuard? Consulte wgtunnel.com/docs/getting-started
+
+Funcionalidades
+
+• Túnel automático: ative, desative ou troque de túnel consoante as condições da rede.
+• Interruptor de desligamento: bloqueie todo o tráfego fora do túnel, mesmo sem nenhum túnel em execução.
+• Ofuscação AmneziaWG: contorne bloqueios de VPN com a ofuscação Amnezia, que funciona em servidores AmneziaWG e WireGuard padrão.
+• Multihop: envie um túnel através de outro túnel, no seu dispositivo.
+• DNS encriptado e dividido: use DoH ou DoT para o DNS e para encontrar o seu servidor, divida o DNS por domínio e controle pedidos DNS perdidos.
+• Ligações fiáveis: o tráfego fica protegido desde o momento em que um túnel inicia. Os túneis recuperam de mudanças de rede, alterações de endereço do servidor e falhas de IPv6 sem perder a proteção.
+• Tunelamento dividido: escolha que aplicações usam o túnel.
+• Proxy local: use um túnel como proxy SOCKS5 ou HTTP local, para o executar em paralelo com outra VPN ou partilhá-lo com outros dispositivos.
+
+Inclui ainda um widget, mosaicos de Definições rápidas, atalhos da aplicação, automação com Tasker e MacroDroid, bloqueio da aplicação, suporte para Android TV e muito mais.
+
+Veja todas as funcionalidades em wgtunnel.com/docs/features
+
+O WG Tunnel é um projeto independente e não está afiliado ao WireGuard nem à Amnezia. “WireGuard” é uma marca registada de Jason A. Donenfeld.

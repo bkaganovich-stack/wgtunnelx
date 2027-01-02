@@ -1,0 +1,20 @@
+A WG Tunnel egy ingyenes, nyílt forráskódú WireGuard és AmneziaWG kliens. A hálózat alapján automatikusan csatlakozik, védi a forgalmát, és segít megkerülni a VPN-blokkolást. Nincsenek hirdetések, nincsenek nyomkövetők, és nem kell fiók.
+
+A WG Tunnel nem tartalmaz VPN szervereket. A kezdéshez importáljon egy konfigurációt a VPN-szolgáltatójától vagy a saját szerveréről. Még új a WireGuard? Lásd: wgtunnel.com/docs/getting-started
+
+Funkciók
+
+• Auto-alagút: alagutak be- és kikapcsolása vagy váltása a hálózati körülmények alapján.
+• Kill switch: minden alagúton kívüli forgalom blokkolása, akkor is, ha egy alagút sem fut.
+• AmneziaWG álcázás: a VPN-blokkolás megkerülése Amnezia álcázással, amely AmneziaWG és szabványos WireGuard szerverekkel is működik.
+• Multihop: egy alagút átvezetése egy másik alagúton, közvetlenül az eszközön.
+• Titkosított és megosztott DNS: DoH vagy DoT használata a DNS-hez és a szerver címének feloldásához, domain szerinti megosztott DNS, és a kóbor DNS kérések kezelése.
+• Megbízható kapcsolatok: a forgalom az alagút indulásának pillanatától védett. Az alagutak a védelem megszakítása nélkül állnak helyre hálózatváltás, szervercím-változás és IPv6 hibák után.
+• Megosztott alagút: válassza ki, mely alkalmazások használják az alagutat.
+• Helyi proxy: egy alagút használata helyi SOCKS5 vagy HTTP proxyként, hogy egy másik VPN mellett fusson, vagy megossza más eszközökkel.
+
+Továbbá widget, Gyorsbeállítások csempék, alkalmazás-parancsikonok, Tasker és MacroDroid automatizálás, alkalmazászár, Android TV támogatás és még sok más.
+
+Az összes funkció: wgtunnel.com/docs/features
+
+A WG Tunnel független projekt, és nem áll kapcsolatban a WireGuarddal vagy az Amneziával. A „WireGuard” Jason A. Donenfeld bejegyzett védjegye.

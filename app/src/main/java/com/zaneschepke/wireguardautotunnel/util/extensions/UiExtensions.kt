@@ -4,6 +4,7 @@ import android.content.Context
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
+import android.text.format.Formatter
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.CallSplit
@@ -14,7 +15,6 @@ import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.EnhancedEncryption
 import androidx.compose.material.icons.outlined.Https
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.NoEncryption
 import androidx.compose.material.icons.outlined.PhoneAndroid
@@ -38,6 +38,7 @@ import com.zaneschepke.wireguardautotunnel.domain.enums.TunnelMode
 import com.zaneschepke.wireguardautotunnel.domain.enums.WifiDetectionMethod
 import com.zaneschepke.wireguardautotunnel.domain.model.TunnelConfig
 import com.zaneschepke.wireguardautotunnel.domain.model.TunnelGroup
+import com.zaneschepke.wireguardautotunnel.domain.state.WifiDetectionIssue
 import com.zaneschepke.wireguardautotunnel.ui.state.DisplayTunnelState
 import com.zaneschepke.wireguardautotunnel.util.FileUtils
 import java.time.Instant
@@ -78,7 +79,6 @@ fun TunnelMode.asTitleString(context: Context): String {
     return when (this) {
         TunnelMode.VPN -> asString(context)
         TunnelMode.PROXY -> asString(context)
-        TunnelMode.LOCK_DOWN -> asString(context)
     }
 }
 
@@ -86,7 +86,6 @@ fun TunnelMode.asString(context: Context): String {
     return when (this) {
         TunnelMode.VPN -> context.getString(R.string.vpn)
         TunnelMode.PROXY -> context.getString(R.string.local_proxy)
-        TunnelMode.LOCK_DOWN -> context.getString(R.string.lockdown)
     }
 }
 
@@ -95,7 +94,6 @@ fun TunnelMode.asIcon(): ImageVector {
     return when (this) {
         TunnelMode.VPN -> Icons.Outlined.VpnKey
         TunnelMode.PROXY -> ImageVector.vectorResource(R.drawable.proxy)
-        TunnelMode.LOCK_DOWN -> Icons.Outlined.Lock
     }
 }
 
@@ -209,6 +207,14 @@ fun ActiveTunnel.statusText(context: Context): String {
     )
 }
 
+/** A byte total, followed by the current speed once it's known, like "1.2 GB · 5.0 MB/s". */
+fun Context.transferText(bytes: Long, bytesPerSecond: Long?): String {
+    val total = Formatter.formatFileSize(this, bytes)
+    bytesPerSecond ?: return total
+    val speed = getString(R.string.speed_per_second, Formatter.formatFileSize(this, bytesPerSecond))
+    return getString(R.string.transfer_with_speed, total, speed)
+}
+
 fun ActiveTunnel.uptimeText(context: Context, now: Long): String? {
 
     val startedAt = uptime ?: return null
@@ -219,8 +225,7 @@ fun ActiveTunnel.uptimeText(context: Context, now: Long): String? {
 }
 
 fun ActiveTunnel.proxyStatusTexts(context: Context): List<String> {
-    (val socks5, val http) =
-        (mode as? BackendMode.Proxy.Standard)?.proxyConfig ?: return emptyList()
+    (val socks5, val http) = (mode as? BackendMode.Proxy)?.proxyConfig ?: return emptyList()
     return buildList {
         socks5?.let { (val host, val port, val username, val password) ->
             val protected = !username.isNullOrBlank() || !password.isNullOrBlank()
@@ -258,3 +263,17 @@ fun List<TunnelConfig>.asFileExportName(): Pair<String, String> {
 // Always a zip, even with a single tunnel inside, and named for the group rather than the tunnel
 fun TunnelGroup.asExportFileName(): Pair<String, String> =
     "$name.zip" to FileUtils.ZIP_FILE_MIME_TYPE
+
+/** Why Wi-Fi detection isn't working, as shown in notices and notifications */
+val WifiDetectionIssue.labelRes: Int
+    get() =
+        when (this) {
+            WifiDetectionIssue.LOCATION_PERMISSION ->
+                R.string.wifi_detection_issue_location_permission
+            WifiDetectionIssue.LOCATION_SERVICES -> R.string.wifi_detection_issue_location_services
+            WifiDetectionIssue.SHIZUKU_NOT_RUNNING ->
+                R.string.wifi_detection_issue_shizuku_not_running
+            WifiDetectionIssue.SHIZUKU_PERMISSION ->
+                R.string.wifi_detection_issue_shizuku_permission
+            WifiDetectionIssue.ROOT_DENIED -> R.string.wifi_detection_issue_root
+        }

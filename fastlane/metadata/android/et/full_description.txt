@@ -1,13 +1,20 @@
-WG Tunnel on WireGuardi VPN-i klient, kus on sobivalt ühendatud lihtsus ja töökindlus, mistõttu sobib ühtemoodi nii tavakasutajale kui ka edasijõudnule.
-Kas soovid lihtsalt hallata viisi, kuidas VPN-ühendused automaatselt luuakse või oled hoopis oskuskasutaja, kellel on väga erilised soovid VPN-i privaatsuses osas - WG Tunnel saab mõlemaga ühtmoodi edukalt hakkama.
+WG Tunnel on tasuta avatud lähtekoodiga klient WireGuardi ja AmneziaWG jaoks. See ühendub automaatselt vastavalt sinu võrgule, hoiab sinu liikluse kaitstuna ja aitab VPN-i blokeeringutest mööda pääseda. Ei mingeid reklaame, jälgijaid ega kontosid.
 
-- **Automaatne tunneldus:** VPN-i automaatne ühendamine konkreetse WiFi SSID, juhtmega võrgu või mobiilse andmeside kaudu.
-- **Jagatud tunneldus:** Paindlik tugi vaid mõne konkreetse rakenduse või liikluse juhtimisele tunneli kaudu.
-- **WireGuardi režiimid:** Täistugi WireGuardi tööks nii kerneli-, kui kasutajarežiimis, lisaks lukustus- ja proksivõimalused.
-- **Amnezia lõiming:** AmneziaWG tugi kasutajarežiimis nii pakettide süvakontrolli kui jälgimise vastu.
-- **Proksiteenuse võimalused:** Rakendusesisese HTTP või SOCKS5-proksi tugi tunnelites ja kolmandate osapoolte rakenduste võimalus seda kasutada.
-- **Kiirvalikud:** Kiirvalikute vidin ja avalehe lingid VPN-i mugavaks sisse/välja lülitamiseks.
-- **Automatiseerimise tugi:** Kavatsuste-põhine automatiseerimine tunnelite juhtimisel ja automaatsel tunneldamisel.
-- **Dünaamiline nimelahendus:** Tuvastab nimelahenduse muudatused või uuendab neid ilma tunneli uuesti käivitamiseta.
-- **Monitooringuvahendid:** Mitmed detailsed võimalused tunneli jõudluse jälgmiseks.
-- **Android TV tugi:** Rakendus on praktiliset täisfunktsionaalsuses kasutatav Android TV-s, võimaldades turvalist voogedastust ja veebisirvimist.
+WG Tunnel ei sisalda VPN-servereid. Alustamiseks impordi seadistus oma VPN-teenuse pakkujalt või oma serverist. Oled WireGuardiga alles uus? Vaata wgtunnel.com/docs/getting-started
+
+Funktsioonid
+
+• Automaatne tunneldus: lülita tunneleid sisse, välja või vaheta neid vastavalt võrgutingimustele.
+• Avariinupp: blokeeri kogu liiklus väljaspool tunnelit, isegi kui ükski tunnel ei tööta.
+• AmneziaWG hägustamine: pääse VPN-i blokeeringutest mööda Amnezia hägustamisega, mis töötab nii AmneziaWG kui ka tavaliste WireGuardi serveritega.
+• Mitmehüppeline ühendus: suuna tunnel läbi teise tunneli otse oma seadmes.
+• Krüpteeritud ja jagatud DNS: kasuta DoH-d või DoT-d nii nimelahenduseks kui ka oma serveri leidmiseks, jaga DNS domeenide kaupa ja kontrolli eksinud DNS-päringuid.
+• Usaldusväärsed ühendused: liiklus on kaitstud alates tunneli käivitumise hetkest. Tunnelid taastuvad võrgumuutustest, serveri aadressi muutustest ja IPv6 tõrgetest kaitset kaotamata.
+• Jagatud tunneldus: vali, millised rakendused tunnelit kasutavad.
+• Kohalik puhverserver: kasuta tunnelit kohaliku SOCKS5 või HTTP puhverserverina, et käitada seda teise VPN-i kõrval või jagada teiste seadmetega.
+
+Lisaks vidin, kiirseadete paanid, rakenduse otseteed, Taskeri ja MacroDroidi automaatika, rakenduse lukk, Android TV tugi ja palju muud.
+
+Kõiki funktsioone vaata aadressil wgtunnel.com/docs/features
+
+WG Tunnel on sõltumatu projekt ega ole seotud WireGuardi ega Amneziaga. "WireGuard" on Jason A. Donenfeldi registreeritud kaubamärk.

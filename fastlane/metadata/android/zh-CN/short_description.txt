@@ -1,1 +1,1 @@
-WireGuard & AmneziaWG VPN 客户端，自动隧道关闭和代理.
+适用于 WireGuard 和 AmneziaWG 服务器的高级开源 VPN 客户端。

@@ -1,0 +1,1 @@
+Edistynyt, avoimen lähdekoodin VPN-asiakas WireGuard- ja AmneziaWG-palvelimille.

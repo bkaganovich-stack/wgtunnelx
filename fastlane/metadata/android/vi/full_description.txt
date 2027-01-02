@@ -1,13 +1,20 @@
-WG Tunnel là một ứng dụng client VPN WireGuard cân bằng hoàn hảo giữa sự đơn giản và độ mạnh mẽ, khiến nó trở thành lựa chọn lý tưởng cho cả người dùng thông thường lẫn người dùng nâng cao.
-Dù bạn chỉ muốn tự động hóa việc kết nối VPN khi cần, hay là người dùng chuyên sâu với các nhu cầu bảo mật nâng cao, WG Tunnel đều đáp ứng được đầy đủ.
+WG Tunnel là ứng dụng miễn phí, mã nguồn mở dành cho WireGuard và AmneziaWG. Ứng dụng tự động kết nối theo mạng bạn đang dùng, bảo vệ lưu lượng của bạn và giúp bạn vượt qua việc chặn VPN. Không quảng cáo, không trình theo dõi, không cần tài khoản.
 
-- **Auto-Tunneling:** Tự động kích hoạt tunnel dựa trên SSID Wi-Fi, kết nối Ethernet, hoặc mạng dữ liệu di động.
-- **Split Tunneling:** Hỗ trợ linh hoạt định tuyến chỉ một số ứng dụng hoặc lưu lượng cụ thể đi qua VPN.
-- **App Modes:** Hỗ trợ nhiều chế độ tunnel khác nhau, bao gồm VPN tiêu chuẩn, kernel, lockdown (kill switch tùy chỉnh), và chế độ proxy.
-- **AmneziaWG Integration:** Hỗ trợ đầy đủ AmneziaWG, mang lại khả năng chống kiểm duyệt mạnh mẽ.
-- **Proxying Options:** Tích hợp sẵn proxy HTTP và SOCKS5, cho phép các ứng dụng bên thứ ba định tuyến lưu lượng qua tunnel.
-- **Quick Controls:** Ô Quick Settings và phím tắt trên màn hình chính để bật/tắt nhanh chóng.
-- **Automation Support:** Hỗ trợ tự động hóa dựa trên Intent để điều khiển tunnel và auto-tunneling.
-- **Dynamic DNS Handling:** Phát hiện và cập nhật thay đổi DNS mà không cần khởi động lại tunnel.
-- **Monitoring Tools:** Các tính năng giám sát tunnel nâng cao để theo dõi hiệu suất tunnel.
-- **Android TV Support:** Hỗ trợ gần như toàn bộ tính năng của ứng dụng trên Android TV.
+WG Tunnel không kèm máy chủ VPN nào. Hãy nhập cấu hình từ nhà cung cấp VPN hoặc máy chủ của riêng bạn để bắt đầu. Mới dùng WireGuard? Xem wgtunnel.com/docs/getting-started
+
+Tính năng
+
+• Tunnel tự động: Bật, tắt hoặc chuyển đổi tunnel theo điều kiện mạng.
+• Kill switch: Chặn mọi lưu lượng ngoài tunnel, kể cả khi không có tunnel nào đang chạy.
+• Làm rối AmneziaWG: Vượt qua việc chặn VPN bằng kỹ thuật làm rối Amnezia, hoạt động trên cả máy chủ AmneziaWG lẫn WireGuard tiêu chuẩn.
+• Multihop: Đưa một tunnel đi qua một tunnel khác, ngay trên thiết bị của bạn.
+• DNS mã hóa và chia tách: Dùng DoH hoặc DoT cho DNS và để phân giải máy chủ của bạn, chia tách DNS theo tên miền, và kiểm soát các yêu cầu DNS lạc ra ngoài.
+• Kết nối đáng tin cậy: Lưu lượng được bảo vệ ngay từ lúc tunnel khởi động. Tunnel tự khôi phục sau khi mạng thay đổi, địa chỉ máy chủ thay đổi hay IPv6 gặp lỗi mà không làm mất bảo vệ.
+• Chia tách tunnel: Chọn ứng dụng nào sẽ dùng tunnel.
+• Proxy cục bộ: Dùng tunnel như một proxy SOCKS5 hoặc HTTP cục bộ, để chạy song song với VPN khác hoặc chia sẻ cho các thiết bị khác.
+
+Ngoài ra còn có tiện ích màn hình chính, ô Cài đặt nhanh, lối tắt ứng dụng, tự động hóa với Tasker và MacroDroid, khóa ứng dụng, hỗ trợ Android TV và nhiều hơn nữa.
+
+Xem tất cả tính năng tại wgtunnel.com/docs/features
+
+WG Tunnel là dự án độc lập và không liên kết với WireGuard hay Amnezia. "WireGuard" là nhãn hiệu đã đăng ký của Jason A. Donenfeld.

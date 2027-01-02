@@ -1,9 +1,11 @@
 package com.zaneschepke.wireguardautotunnel.viewmodel
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import co.touchlab.kermit.Logger
 import com.dokar.sonner.ToastType
 import com.wgtunnel.parser.AmneziaPresets.Mimic
+import com.wgtunnel.parser.Config
 import com.wgtunnel.parser.ConfigParseException
 import com.zaneschepke.wireguardautotunnel.R
 import com.zaneschepke.wireguardautotunnel.core.orchestration.TunnelCoordinator
@@ -17,17 +19,26 @@ import com.zaneschepke.wireguardautotunnel.domain.sideeffect.GlobalSideEffect
 import com.zaneschepke.wireguardautotunnel.ui.state.ConfigDraft
 import com.zaneschepke.wireguardautotunnel.ui.state.ConfigEditUiState
 import com.zaneschepke.wireguardautotunnel.ui.state.ConfigUiState
+import com.zaneschepke.wireguardautotunnel.ui.state.ConfigUpdateMode
 import com.zaneschepke.wireguardautotunnel.ui.state.EditableConfig
 import com.zaneschepke.wireguardautotunnel.ui.state.EditableInterface
 import com.zaneschepke.wireguardautotunnel.ui.state.EditablePeer
 import com.zaneschepke.wireguardautotunnel.ui.state.GlobalSettingsState
 import com.zaneschepke.wireguardautotunnel.ui.state.TunnelSummary
+import com.zaneschepke.wireguardautotunnel.ui.state.mayBeOtherTunnel
 import com.zaneschepke.wireguardautotunnel.ui.state.shiftRootPositionsBy
+import com.zaneschepke.wireguardautotunnel.ui.state.withKeysFrom
+import com.zaneschepke.wireguardautotunnel.util.FileUtils
 import com.zaneschepke.wireguardautotunnel.util.StringValue
 import com.zaneschepke.wireguardautotunnel.util.extensions.asStringValue
+import com.zaneschepke.wireguardautotunnel.util.extensions.isFileAccessDenied
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import org.orbitmvi.orbit.OrbitContainerHost
+import org.orbitmvi.orbit.syntax.Syntax
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 private val log = Logger.withTag("ConfigEditViewModel")
@@ -39,6 +50,7 @@ class ConfigEditViewModel(
     private val settingsRepository: GeneralSettingRepository,
     private val globalEffectRepository: GlobalEffectRepository,
     private val tunnelCoordinator: TunnelCoordinator,
+    private val fileUtils: FileUtils,
     val tunnelId: Int?,
 ) : OrbitContainerHost<ConfigUiState, ConfigUiState, Nothing>, ViewModel() {
 
@@ -143,7 +155,7 @@ class ConfigEditViewModel(
             return@intent
         }
 
-        runCatching {
+        try {
             val config = state.draft.config.validatedConfig(state.draft.tunnelName)
 
             val tunnelConfig =
@@ -151,7 +163,7 @@ class ConfigEditViewModel(
                     // New tunnels land at the top
                     val groups = tunnelGroupRepository.getAll()
                     val tunnels = tunnelRepository.getAll()
-                    val (shiftedGroups, shiftedTunnels) =
+                    val [shiftedGroups, shiftedTunnels] =
                         shiftRootPositionsBy(groups, tunnels, count = 1)
                     tunnelGroupRepository.saveAll(shiftedGroups)
                     if (shiftedTunnels.isNotEmpty()) tunnelRepository.updateAll(shiftedTunnels)
@@ -180,18 +192,18 @@ class ConfigEditViewModel(
 
                 postSideEffect(GlobalSideEffect.PopBackStack)
             }
+        } catch (e: Exception) {
+            if (e is CancellationException) currentCoroutineContext().ensureActive()
+            log.e(e) { e.message ?: "Error" }
+
+            val message =
+                when (e) {
+                    is ConfigParseException -> e.asStringValue()
+                    else -> StringValue.StringResource(R.string.unknown_error)
+                }
+
+            postSideEffect(GlobalSideEffect.Snackbar(message, ToastType.Error))
         }
-            .onFailure {
-                log.e(it) { it.message ?: "Error" }
-
-                val message =
-                    when (it) {
-                        is ConfigParseException -> it.asStringValue()
-                        else -> StringValue.StringResource(R.string.unknown_error)
-                    }
-
-                postSideEffect(GlobalSideEffect.Snackbar(message, ToastType.Error))
-            }
     }
 
     fun onRemovePeer(index: Int) = intent {
@@ -271,21 +283,129 @@ class ConfigEditViewModel(
         }
     }
 
-    fun applyCopySource() = intent {
-        val id = state.ui.selectedCopySourceTunnelId ?: return@intent
-
-        val tunnel = tunnelRepository.getById(id) ?: return@intent
+    fun applyCopySource(sourceId: Int) = intent {
+        val tunnel = tunnelRepository.getById(sourceId) ?: return@intent
 
         reduce {
-            state.copy(
-                draft = state.draft.copy(config = EditableConfig.from(tunnel.getConfig())),
-                ui = state.ui.copy(selectedCopySourceTunnelId = null),
+            state.copy(draft = state.draft.copy(config = EditableConfig.from(tunnel.getConfig())))
+        }
+        postSideEffect(
+            GlobalSideEffect.Snackbar(
+                StringValue.StringResource(R.string.config_replaced),
+                ToastType.Success,
+            ),
+        )
+    }
+
+    fun updateFromUri(uri: Uri, mode: ConfigUpdateMode) = intent {
+        fileUtils
+            .readConfigsFromUri(uri, allowZip = false)
+            .onSuccess { configs -> updateFrom(configs.keys.single(), mode) }
+            .onFailure { error ->
+                val message =
+                    when {
+                        error.isFileAccessDenied() ->
+                            StringValue.StringResource(R.string.error_no_file_explorer)
+                        error is FileUtils.UnsupportedFileTypeException ->
+                            StringValue.StringResource(R.string.error_not_conf_file)
+                        else -> StringValue.StringResource(R.string.unknown_error)
+                    }
+                postSideEffect(GlobalSideEffect.Snackbar(message, ToastType.Error))
+            }
+    }
+
+    fun updateFrom(conf: String?, mode: ConfigUpdateMode) = intent {
+        val scanned =
+            try {
+                Config.parseQuickString(requireNotNull(conf)).also {
+                    when (mode) {
+                        ConfigUpdateMode.Keys -> state.draft.config.withKeysFrom(it)
+                        ConfigUpdateMode.Replace -> EditableConfig.from(it)
+                    }
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) currentCoroutineContext().ensureActive()
+                log.e(e) { "Config update failed" }
+                postSideEffect(
+                    GlobalSideEffect.Snackbar(
+                        StringValue.StringResource(R.string.config_error),
+                        ToastType.Error,
+                    ),
+                )
+                return@intent
+            }
+
+        if (
+            mode == ConfigUpdateMode.Keys && state.draft.config.withKeysFrom(scanned).second.isEmpty
+        ) {
+            postSideEffect(
+                GlobalSideEffect.Snackbar(
+                    StringValue.StringResource(R.string.no_new_keys),
+                    ToastType.Info,
+                ),
             )
+            return@intent
+        }
+
+        when (mode) {
+            ConfigUpdateMode.Keys ->
+                if (state.draft.config.mayBeOtherTunnel(scanned)) {
+                    reduce { state.copy(ui = state.ui.copy(pendingKeyUpdate = scanned)) }
+                } else {
+                    applyKeys(scanned)
+                }
+            ConfigUpdateMode.Replace -> {
+                reduce {
+                    state.copy(draft = state.draft.copy(config = EditableConfig.from(scanned)))
+                }
+                postSideEffect(
+                    GlobalSideEffect.Snackbar(
+                        StringValue.StringResource(R.string.config_replaced),
+                        ToastType.Success,
+                    ),
+                )
+            }
         }
     }
 
-    fun selectCopySource(tunnelId: Int?) = intent {
-        reduce { state.copy(ui = state.ui.copy(selectedCopySourceTunnelId = tunnelId)) }
+    fun confirmKeyUpdate() = intent {
+        val pending = state.ui.pendingKeyUpdate ?: return@intent
+        reduce { state.copy(ui = state.ui.copy(pendingKeyUpdate = null)) }
+        applyKeys(pending)
+    }
+
+    fun dismissKeyUpdate() = intent {
+        reduce { state.copy(ui = state.ui.copy(pendingKeyUpdate = null)) }
+    }
+
+    private suspend fun Syntax<ConfigUiState, Nothing>.applyKeys(scanned: Config) {
+        val (updated, update) = state.draft.config.withKeysFrom(scanned)
+        reduce { state.copy(draft = state.draft.copy(config = updated)) }
+
+        val parts = buildList {
+            if (update.privateKey)
+                add(StringValue.StringResource(R.string.keys_updated_private_key))
+            update.peers.forEach { peer ->
+                val number = (peer.index + 1).toString()
+                if (peer.publicKey) {
+                    add(StringValue.StringResource(R.string.keys_updated_peer_public_key, number))
+                }
+                if (peer.presharedKey) {
+                    add(
+                        StringValue.StringResource(
+                            R.string.keys_updated_peer_preshared_key,
+                            number,
+                        ),
+                    )
+                }
+            }
+        }
+        postSideEffect(
+            GlobalSideEffect.Snackbar(
+                StringValue.StringResource(R.string.keys_updated, StringValue.Joined(parts)),
+                ToastType.Success,
+            ),
+        )
     }
 
     fun onMimicChange(mimic: Mimic) = intent {
@@ -308,7 +428,7 @@ class ConfigEditViewModel(
     fun toggleAmneziaCompat() = intent {
         val current = state.draft.config.`interface`
 
-        val (show, updated) =
+        val [show, updated] =
             if (current.isAmneziaCompatibilityModeSet()) {
                 false to current.resetAmneziaProperties()
             } else {

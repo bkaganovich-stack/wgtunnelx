@@ -1,1 +1,1 @@
-WireGuardi ja AmneziaWG VPN-klient automaattunnelduse ja lukustusega
+Täiustatud avatud lähtekoodiga VPN-klient WireGuardi ja AmneziaWG serveritele.

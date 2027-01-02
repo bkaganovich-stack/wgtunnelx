@@ -1,6 +1,5 @@
 package com.zaneschepke.wireguardautotunnel.notification
 
-import android.text.format.Formatter
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -11,6 +10,7 @@ import com.zaneschepke.wireguardautotunnel.notification.AndroidNotificationServi
 import com.zaneschepke.wireguardautotunnel.notification.NotificationService.Companion.TUNNEL_ERROR_NOTIFICATION_ID
 import com.zaneschepke.wireguardautotunnel.notification.NotificationService.Companion.TUNNEL_MESSAGES_NOTIFICATION_ID
 import com.zaneschepke.wireguardautotunnel.ui.state.DisplayTunnelState
+import com.zaneschepke.wireguardautotunnel.util.extensions.transferText
 
 class AndroidTunnelNotificationService(private val notificationService: NotificationService) :
     TunnelNotificationService {
@@ -83,7 +83,13 @@ class AndroidTunnelNotificationService(private val notificationService: Notifica
                 else -> null
             }
 
-        val shortCriticalText = if (promote) kind else null
+        val shortCriticalText =
+            when {
+                !promote -> null
+                options.autoTunnelActive && !lockdown ->
+                    context.getString(R.string.auto_tunnel_chip)
+                else -> kind
+            }
 
         val chronometerBaseMillis =
             if (options.liveUpdatesEnabled && singleTunnel) {
@@ -92,14 +98,14 @@ class AndroidTunnelNotificationService(private val notificationService: Notifica
                 null
             }
 
+        val anyFailing =
+            tunnelNotificationLines.values.any {
+                it.displayState == DisplayTunnelState.Failing
+            }
+
         val color =
-            if (
-                options.showFailureTint &&
-                    tunnelNotificationLines.values.any {
-                        it.displayState == DisplayTunnelState.HandshakeFailure
-                    }
-            ) {
-                DisplayTunnelState.HandshakeFailure.asColor().toArgb()
+            if (options.showFailureTint && anyFailing) {
+                DisplayTunnelState.Failing.asColor().toArgb()
             } else {
                 null
             }
@@ -117,6 +123,8 @@ class AndroidTunnelNotificationService(private val notificationService: Notifica
             shortCriticalText = shortCriticalText,
             chronometerBaseMillis = chronometerBaseMillis,
             color = color,
+            // The status bar shows only the icon's shape, so a failing tunnel needs its own
+            smallIcon = if (anyFailing) R.drawable.qs_logo_down else null,
         )
     }
 
@@ -167,8 +175,8 @@ class AndroidTunnelNotificationService(private val notificationService: Notifica
             parts +=
                 context.getString(
                     R.string.notification_transfer_format,
-                    Formatter.formatFileSize(context, line.rxBytes),
-                    Formatter.formatFileSize(context, line.txBytes),
+                    context.transferText(line.rxBytes, line.rxBytesPerSecond),
+                    context.transferText(line.txBytes, line.txBytesPerSecond),
                 )
         }
         if (options.showRecovery && line.recoveryAttempts > 0) {
@@ -229,8 +237,26 @@ class AndroidTunnelNotificationService(private val notificationService: Notifica
         )
     }
 
+    override fun showFailedOver(fromName: String, toName: String) {
+        showEvent(
+            title = "${context.getString(R.string.tunnel_fallback)} • $toName",
+            message = context.getString(R.string.fallback_switched_message, fromName, toName),
+        )
+    }
+
+    override fun showStoppedUnreachable(tunnelName: String) {
+        showEvent(
+            title = "${context.getString(R.string.tunnel_fallback)} • $tunnelName",
+            message = context.getString(R.string.fallback_stopped_message, tunnelName),
+        )
+    }
+
     override fun showVpnRequired() {
         showError(notificationService.context.getString(R.string.vpn_permission_required))
+    }
+
+    override fun showKillSwitchPermissionLost() {
+        showError(context.getString(R.string.kill_switch_permission_lost))
     }
 
     override fun showRootShellAccess() {

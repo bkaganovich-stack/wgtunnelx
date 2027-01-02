@@ -69,11 +69,8 @@ data class ConnectivityState(
                 is ActiveNetwork.Ethernet -> "Ethernet"
                 is ActiveNetwork.Cellular -> "Cellular"
                 is ActiveNetwork.Wifi -> {
-                    val ssidDisplay =
-                        if (activeNetwork.ssid == AndroidNetworkMonitor.ANDROID_UNKNOWN_SSID)
-                            activeNetwork.ssid
-                        else activeNetwork.ssid.first() + "..."
-                    "Wifi(ssid=$ssidDisplay, securityType=${activeNetwork.securityType})"
+                    val ssidKnown = activeNetwork.ssid != AndroidNetworkMonitor.ANDROID_UNKNOWN_SSID
+                    "Wifi(ssidKnown=$ssidKnown, securityType=${activeNetwork.securityType})"
                 }
             }
         return "activeNetwork=$networkInfo, locationPermissionsGranted=$locationPermissionsGranted, locationServicesEnabled=$locationServicesEnabled"
@@ -138,5 +135,13 @@ sealed class ActiveNetwork {
 sealed interface VpnState {
     object Inactive : VpnState
 
-    data class Active(val hasInternet: Boolean) : VpnState
+    /**
+     * [isOtherApp] is whether another app owns the VPN, or null below Android 11, where a VPN's
+     * owner isn't shown to apps. [networks] are the VPN networks that are up.
+     */
+    data class Active(
+        val hasInternet: Boolean,
+        val isOtherApp: Boolean? = null,
+        val networks: Set<Network> = emptySet(),
+    ) : VpnState
 }

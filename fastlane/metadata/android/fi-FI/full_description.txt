@@ -1,0 +1,20 @@
+WG Tunnel on ilmainen, avoimen lähdekoodin asiakasohjelma WireGuardille ja AmneziaWG:lle. Se yhdistää automaattisesti verkkosi mukaan, pitää liikenteesi suojattuna ja auttaa kiertämään VPN-estot. Ei mainoksia, ei seurantaa eikä käyttäjätiliä.
+
+WG Tunnel ei sisällä VPN-palvelimia. Aloita tuomalla asetustiedosto VPN-palveluntarjoajaltasi tai omalta palvelimeltasi. Onko WireGuard sinulle uusi? Katso wgtunnel.com/docs/getting-started
+
+Ominaisuudet
+
+• Automaattinen tunnelointi: Kytke tunneleita päälle tai pois tai vaihda niitä verkko-olosuhteiden mukaan.
+• Kill switch: Estä kaikki liikenne tunnelin ulkopuolella, vaikka yksikään tunneli ei olisi käynnissä.
+• AmneziaWG-hämäys: Kierrä VPN-estot Amnezia-hämäyksellä, joka toimii sekä AmneziaWG- että tavallisilla WireGuard-palvelimilla.
+• Multihop: Ohjaa tunneli toisen tunnelin kautta suoraan laitteellasi.
+• Salattu ja jaettu DNS: Käytä DoH:ta tai DoT:tä DNS-kyselyihin ja palvelimesi osoitteen selvittämiseen, jaa DNS verkkotunnuksen mukaan ja hallitse harhailevia DNS-pyyntöjä.
+• Luotettavat yhteydet: Liikenne on suojattu siitä hetkestä, kun tunneli käynnistyy. Tunnelit palautuvat verkon vaihdoista, palvelinosoitteen muutoksista ja IPv6-ongelmista suojauksen katkeamatta.
+• Jaettu tunnelointi: Valitse, mitkä sovellukset käyttävät tunnelia.
+• Paikallinen välityspalvelin: Käytä tunnelia paikallisena SOCKS5- tai HTTP-välityspalvelimena toisen VPN:n rinnalla tai jaa se muille laitteille.
+
+Mukana myös widget, pika-asetusruudut, sovelluksen pikakuvakkeet, Tasker- ja MacroDroid-automaatio, sovelluslukitus, Android TV -tuki ja paljon muuta.
+
+Kaikki ominaisuudet: wgtunnel.com/docs/features
+
+WG Tunnel on itsenäinen projekti, eikä se ole sidoksissa WireGuardiin tai Amneziaan. ”WireGuard” on Jason A. Donenfeldin rekisteröity tavaramerkki.
